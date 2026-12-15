@@ -1,3 +1,6 @@
 flask
 flask-cors
-antlr4-python3-runtime
+gunicorn
+numpy
+Pillow
+antlr4-python3-runtime==4.13.2

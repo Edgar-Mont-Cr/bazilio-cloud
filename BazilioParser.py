@@ -10,49 +10,54 @@ else:
 
 def serializedATN():
     return [
-        4,1,36,122,2,0,7,0,2,1,7,1,2,2,7,2,2,3,7,3,2,4,7,4,1,0,4,0,12,8,
+        4,1,41,134,2,0,7,0,2,1,7,1,2,2,7,2,2,3,7,3,2,4,7,4,1,0,4,0,12,8,
         0,11,0,12,0,13,1,0,1,0,1,1,1,1,5,1,20,8,1,10,1,12,1,23,9,1,1,1,1,
         1,1,2,1,2,5,2,29,8,2,10,2,12,2,32,9,2,1,2,1,2,1,3,1,3,1,3,1,3,1,
         3,1,3,1,3,1,3,5,3,44,8,3,10,3,12,3,47,9,3,1,3,1,3,1,3,1,3,5,3,53,
         8,3,10,3,12,3,56,9,3,1,3,1,3,1,3,1,3,1,3,3,3,63,8,3,1,3,1,3,1,3,
-        1,3,1,3,1,3,1,3,1,3,1,3,1,3,1,3,1,3,1,3,3,3,78,8,3,1,4,1,4,1,4,1,
-        4,1,4,1,4,1,4,1,4,1,4,5,4,89,8,4,10,4,12,4,92,9,4,1,4,1,4,1,4,1,
-        4,3,4,98,8,4,1,4,1,4,1,4,1,4,1,4,1,4,1,4,1,4,1,4,1,4,1,4,1,4,1,4,
-        1,4,1,4,1,4,1,4,5,4,117,8,4,10,4,12,4,120,9,4,1,4,0,1,8,5,0,2,4,
-        6,8,0,4,1,0,18,20,1,0,16,17,1,0,23,26,1,0,21,22,142,0,11,1,0,0,0,
-        2,17,1,0,0,0,4,26,1,0,0,0,6,77,1,0,0,0,8,97,1,0,0,0,10,12,3,2,1,
-        0,11,10,1,0,0,0,12,13,1,0,0,0,13,11,1,0,0,0,13,14,1,0,0,0,14,15,
-        1,0,0,0,15,16,5,0,0,1,16,1,1,0,0,0,17,21,5,33,0,0,18,20,5,34,0,0,
-        19,18,1,0,0,0,20,23,1,0,0,0,21,19,1,0,0,0,21,22,1,0,0,0,22,24,1,
-        0,0,0,23,21,1,0,0,0,24,25,3,4,2,0,25,3,1,0,0,0,26,30,5,7,0,0,27,
-        29,3,6,3,0,28,27,1,0,0,0,29,32,1,0,0,0,30,28,1,0,0,0,30,31,1,0,0,
-        0,31,33,1,0,0,0,32,30,1,0,0,0,33,34,5,8,0,0,34,5,1,0,0,0,35,36,5,
-        34,0,0,36,37,5,9,0,0,37,78,3,8,4,0,38,39,5,10,0,0,39,78,5,34,0,0,
-        40,45,5,11,0,0,41,44,5,30,0,0,42,44,3,8,4,0,43,41,1,0,0,0,43,42,
-        1,0,0,0,44,47,1,0,0,0,45,43,1,0,0,0,45,46,1,0,0,0,46,78,1,0,0,0,
-        47,45,1,0,0,0,48,49,5,12,0,0,49,78,3,8,4,0,50,54,5,33,0,0,51,53,
-        3,8,4,0,52,51,1,0,0,0,53,56,1,0,0,0,54,52,1,0,0,0,54,55,1,0,0,0,
-        55,78,1,0,0,0,56,54,1,0,0,0,57,58,5,27,0,0,58,59,3,8,4,0,59,62,3,
-        4,2,0,60,61,5,28,0,0,61,63,3,4,2,0,62,60,1,0,0,0,62,63,1,0,0,0,63,
-        78,1,0,0,0,64,65,5,29,0,0,65,66,3,8,4,0,66,67,3,4,2,0,67,78,1,0,
-        0,0,68,69,5,34,0,0,69,70,5,13,0,0,70,78,3,8,4,0,71,72,5,14,0,0,72,
-        73,5,34,0,0,73,74,5,1,0,0,74,75,3,8,4,0,75,76,5,2,0,0,76,78,1,0,
-        0,0,77,35,1,0,0,0,77,38,1,0,0,0,77,40,1,0,0,0,77,48,1,0,0,0,77,50,
-        1,0,0,0,77,57,1,0,0,0,77,64,1,0,0,0,77,68,1,0,0,0,77,71,1,0,0,0,
-        78,7,1,0,0,0,79,80,6,4,-1,0,80,81,5,15,0,0,81,98,3,8,4,10,82,83,
-        5,3,0,0,83,84,3,8,4,0,84,85,5,4,0,0,85,98,1,0,0,0,86,90,5,5,0,0,
-        87,89,3,8,4,0,88,87,1,0,0,0,89,92,1,0,0,0,90,88,1,0,0,0,90,91,1,
-        0,0,0,91,93,1,0,0,0,92,90,1,0,0,0,93,98,5,6,0,0,94,98,5,31,0,0,95,
-        98,5,32,0,0,96,98,5,34,0,0,97,79,1,0,0,0,97,82,1,0,0,0,97,86,1,0,
-        0,0,97,94,1,0,0,0,97,95,1,0,0,0,97,96,1,0,0,0,98,118,1,0,0,0,99,
-        100,10,9,0,0,100,101,7,0,0,0,101,117,3,8,4,10,102,103,10,8,0,0,103,
-        104,7,1,0,0,104,117,3,8,4,9,105,106,10,7,0,0,106,107,7,2,0,0,107,
-        117,3,8,4,8,108,109,10,6,0,0,109,110,7,3,0,0,110,117,3,8,4,7,111,
-        112,10,11,0,0,112,113,5,1,0,0,113,114,3,8,4,0,114,115,5,2,0,0,115,
-        117,1,0,0,0,116,99,1,0,0,0,116,102,1,0,0,0,116,105,1,0,0,0,116,108,
-        1,0,0,0,116,111,1,0,0,0,117,120,1,0,0,0,118,116,1,0,0,0,118,119,
-        1,0,0,0,119,9,1,0,0,0,120,118,1,0,0,0,12,13,21,30,43,45,54,62,77,
-        90,97,116,118
+        1,3,1,3,1,3,1,3,1,3,1,3,1,3,1,3,1,3,1,3,1,3,1,3,1,3,3,3,81,8,3,1,
+        3,1,3,1,3,1,3,1,3,1,3,1,3,3,3,90,8,3,1,4,1,4,1,4,1,4,1,4,1,4,1,4,
+        1,4,1,4,5,4,101,8,4,10,4,12,4,104,9,4,1,4,1,4,1,4,1,4,3,4,110,8,
+        4,1,4,1,4,1,4,1,4,1,4,1,4,1,4,1,4,1,4,1,4,1,4,1,4,1,4,1,4,1,4,1,
+        4,1,4,5,4,129,8,4,10,4,12,4,132,9,4,1,4,0,1,8,5,0,2,4,6,8,0,4,1,
+        0,18,20,1,0,16,17,1,0,23,26,1,0,21,22,160,0,11,1,0,0,0,2,17,1,0,
+        0,0,4,26,1,0,0,0,6,89,1,0,0,0,8,109,1,0,0,0,10,12,3,2,1,0,11,10,
+        1,0,0,0,12,13,1,0,0,0,13,11,1,0,0,0,13,14,1,0,0,0,14,15,1,0,0,0,
+        15,16,5,0,0,1,16,1,1,0,0,0,17,21,5,38,0,0,18,20,5,39,0,0,19,18,1,
+        0,0,0,20,23,1,0,0,0,21,19,1,0,0,0,21,22,1,0,0,0,22,24,1,0,0,0,23,
+        21,1,0,0,0,24,25,3,4,2,0,25,3,1,0,0,0,26,30,5,7,0,0,27,29,3,6,3,
+        0,28,27,1,0,0,0,29,32,1,0,0,0,30,28,1,0,0,0,30,31,1,0,0,0,31,33,
+        1,0,0,0,32,30,1,0,0,0,33,34,5,8,0,0,34,5,1,0,0,0,35,36,5,39,0,0,
+        36,37,5,9,0,0,37,90,3,8,4,0,38,39,5,10,0,0,39,90,5,39,0,0,40,45,
+        5,11,0,0,41,44,5,35,0,0,42,44,3,8,4,0,43,41,1,0,0,0,43,42,1,0,0,
+        0,44,47,1,0,0,0,45,43,1,0,0,0,45,46,1,0,0,0,46,90,1,0,0,0,47,45,
+        1,0,0,0,48,49,5,12,0,0,49,90,3,8,4,0,50,54,5,38,0,0,51,53,3,8,4,
+        0,52,51,1,0,0,0,53,56,1,0,0,0,54,52,1,0,0,0,54,55,1,0,0,0,55,90,
+        1,0,0,0,56,54,1,0,0,0,57,58,5,27,0,0,58,59,3,8,4,0,59,62,3,4,2,0,
+        60,61,5,28,0,0,61,63,3,4,2,0,62,60,1,0,0,0,62,63,1,0,0,0,63,90,1,
+        0,0,0,64,65,5,29,0,0,65,66,3,8,4,0,66,67,3,4,2,0,67,90,1,0,0,0,68,
+        69,5,39,0,0,69,70,5,13,0,0,70,90,3,8,4,0,71,72,5,14,0,0,72,73,5,
+        39,0,0,73,74,5,1,0,0,74,75,3,8,4,0,75,76,5,2,0,0,76,90,1,0,0,0,77,
+        80,5,30,0,0,78,81,5,35,0,0,79,81,3,8,4,0,80,78,1,0,0,0,80,79,1,0,
+        0,0,81,90,1,0,0,0,82,83,5,31,0,0,83,90,3,8,4,0,84,85,5,32,0,0,85,
+        90,3,8,4,0,86,87,5,33,0,0,87,90,5,35,0,0,88,90,5,34,0,0,89,35,1,
+        0,0,0,89,38,1,0,0,0,89,40,1,0,0,0,89,48,1,0,0,0,89,50,1,0,0,0,89,
+        57,1,0,0,0,89,64,1,0,0,0,89,68,1,0,0,0,89,71,1,0,0,0,89,77,1,0,0,
+        0,89,82,1,0,0,0,89,84,1,0,0,0,89,86,1,0,0,0,89,88,1,0,0,0,90,7,1,
+        0,0,0,91,92,6,4,-1,0,92,93,5,15,0,0,93,110,3,8,4,10,94,95,5,3,0,
+        0,95,96,3,8,4,0,96,97,5,4,0,0,97,110,1,0,0,0,98,102,5,5,0,0,99,101,
+        3,8,4,0,100,99,1,0,0,0,101,104,1,0,0,0,102,100,1,0,0,0,102,103,1,
+        0,0,0,103,105,1,0,0,0,104,102,1,0,0,0,105,110,5,6,0,0,106,110,5,
+        36,0,0,107,110,5,37,0,0,108,110,5,39,0,0,109,91,1,0,0,0,109,94,1,
+        0,0,0,109,98,1,0,0,0,109,106,1,0,0,0,109,107,1,0,0,0,109,108,1,0,
+        0,0,110,130,1,0,0,0,111,112,10,9,0,0,112,113,7,0,0,0,113,129,3,8,
+        4,10,114,115,10,8,0,0,115,116,7,1,0,0,116,129,3,8,4,9,117,118,10,
+        7,0,0,118,119,7,2,0,0,119,129,3,8,4,8,120,121,10,6,0,0,121,122,7,
+        3,0,0,122,129,3,8,4,7,123,124,10,11,0,0,124,125,5,1,0,0,125,126,
+        3,8,4,0,126,127,5,2,0,0,127,129,1,0,0,0,128,111,1,0,0,0,128,114,
+        1,0,0,0,128,117,1,0,0,0,128,120,1,0,0,0,128,123,1,0,0,0,129,132,
+        1,0,0,0,130,128,1,0,0,0,130,131,1,0,0,0,131,9,1,0,0,0,132,130,1,
+        0,0,0,13,13,21,30,43,45,54,62,80,89,102,109,128,130
     ]
 
 class BazilioParser ( Parser ):
@@ -69,14 +74,16 @@ class BazilioParser ( Parser ):
                      "'|:'", "':|'", "'<-'", "'<?>'", "'<w>'", "<INVALID>", 
                      "'<<'", "'8<'", "'#'", "'+'", "'-'", "'*'", "'/'", 
                      "'%'", "'='", "'/='", "'<'", "'>'", "'<='", "'>='", 
-                     "'if'", "'else'", "'while'" ]
+                     "'if'", "'else'", "'while'", "'instrumento'", "'tempo'", 
+                     "'canal'", "'clave'", "'silencio'" ]
 
     symbolicNames = [ "<INVALID>", "<INVALID>", "<INVALID>", "<INVALID>", 
                       "<INVALID>", "<INVALID>", "<INVALID>", "INICIO", "FIN", 
                       "ASIGNA", "LEE", "ESCRIBE", "TOCA", "AGREGA", "CORTA", 
                       "LONG", "MAS", "MENOS", "POR", "ENTRE", "MODULO", 
                       "IGUAL", "DISTINTO", "MENOR", "MAYOR", "MENORIGUAL", 
-                      "MAYORIGUAL", "SI", "SINO", "MIENTRAS", "TEXTO", "ENTERO", 
+                      "MAYORIGUAL", "SI", "SINO", "MIENTRAS", "INSTRUMENTO", 
+                      "TEMPO", "CANAL", "CLAVE", "SILENCIO", "TEXTO", "ENTERO", 
                       "NOTA", "PROC_ID", "VAR", "COMENTARIO", "ESPACIOS" ]
 
     RULE_programa = 0
@@ -118,13 +125,18 @@ class BazilioParser ( Parser ):
     SI=27
     SINO=28
     MIENTRAS=29
-    TEXTO=30
-    ENTERO=31
-    NOTA=32
-    PROC_ID=33
-    VAR=34
-    COMENTARIO=35
-    ESPACIOS=36
+    INSTRUMENTO=30
+    TEMPO=31
+    CANAL=32
+    CLAVE=33
+    SILENCIO=34
+    TEXTO=35
+    ENTERO=36
+    NOTA=37
+    PROC_ID=38
+    VAR=39
+    COMENTARIO=40
+    ESPACIOS=41
 
     def __init__(self, input:TokenStream, output:TextIO = sys.stdout):
         super().__init__(input, output)
@@ -188,7 +200,7 @@ class BazilioParser ( Parser ):
                 self.state = 13 
                 self._errHandler.sync(self)
                 _la = self._input.LA(1)
-                if not (_la==33):
+                if not (_la==38):
                     break
 
             self.state = 15
@@ -254,7 +266,7 @@ class BazilioParser ( Parser ):
             self.state = 21
             self._errHandler.sync(self)
             _la = self._input.LA(1)
-            while _la==34:
+            while _la==39:
                 self.state = 18
                 self.match(BazilioParser.VAR)
                 self.state = 23
@@ -324,7 +336,7 @@ class BazilioParser ( Parser ):
             self.state = 30
             self._errHandler.sync(self)
             _la = self._input.LA(1)
-            while (((_la) & ~0x3f) == 0 and ((1 << _la) & 26440915968) != 0):
+            while (((_la) & ~0x3f) == 0 and ((1 << _la) & 858590829568) != 0):
                 self.state = 27
                 self.instruccion()
                 self.state = 32
@@ -359,6 +371,35 @@ class BazilioParser ( Parser ):
 
 
 
+    class InstrumentoContext(InstruccionContext):
+
+        def __init__(self, parser, ctx:ParserRuleContext): # actually a BazilioParser.InstruccionContext
+            super().__init__(parser)
+            self.copyFrom(ctx)
+
+        def INSTRUMENTO(self):
+            return self.getToken(BazilioParser.INSTRUMENTO, 0)
+        def TEXTO(self):
+            return self.getToken(BazilioParser.TEXTO, 0)
+        def expr(self):
+            return self.getTypedRuleContext(BazilioParser.ExprContext,0)
+
+
+        def enterRule(self, listener:ParseTreeListener):
+            if hasattr( listener, "enterInstrumento" ):
+                listener.enterInstrumento(self)
+
+        def exitRule(self, listener:ParseTreeListener):
+            if hasattr( listener, "exitInstrumento" ):
+                listener.exitInstrumento(self)
+
+        def accept(self, visitor:ParseTreeVisitor):
+            if hasattr( visitor, "visitInstrumento" ):
+                return visitor.visitInstrumento(self)
+            else:
+                return visitor.visitChildren(self)
+
+
     class IteracionContext(InstruccionContext):
 
         def __init__(self, parser, ctx:ParserRuleContext): # actually a BazilioParser.InstruccionContext
@@ -385,6 +426,171 @@ class BazilioParser ( Parser ):
         def accept(self, visitor:ParseTreeVisitor):
             if hasattr( visitor, "visitIteracion" ):
                 return visitor.visitIteracion(self)
+            else:
+                return visitor.visitChildren(self)
+
+
+    class ClaveContext(InstruccionContext):
+
+        def __init__(self, parser, ctx:ParserRuleContext): # actually a BazilioParser.InstruccionContext
+            super().__init__(parser)
+            self.copyFrom(ctx)
+
+        def CLAVE(self):
+            return self.getToken(BazilioParser.CLAVE, 0)
+        def TEXTO(self):
+            return self.getToken(BazilioParser.TEXTO, 0)
+
+        def enterRule(self, listener:ParseTreeListener):
+            if hasattr( listener, "enterClave" ):
+                listener.enterClave(self)
+
+        def exitRule(self, listener:ParseTreeListener):
+            if hasattr( listener, "exitClave" ):
+                listener.exitClave(self)
+
+        def accept(self, visitor:ParseTreeVisitor):
+            if hasattr( visitor, "visitClave" ):
+                return visitor.visitClave(self)
+            else:
+                return visitor.visitChildren(self)
+
+
+    class LecturaContext(InstruccionContext):
+
+        def __init__(self, parser, ctx:ParserRuleContext): # actually a BazilioParser.InstruccionContext
+            super().__init__(parser)
+            self.copyFrom(ctx)
+
+        def LEE(self):
+            return self.getToken(BazilioParser.LEE, 0)
+        def VAR(self):
+            return self.getToken(BazilioParser.VAR, 0)
+
+        def enterRule(self, listener:ParseTreeListener):
+            if hasattr( listener, "enterLectura" ):
+                listener.enterLectura(self)
+
+        def exitRule(self, listener:ParseTreeListener):
+            if hasattr( listener, "exitLectura" ):
+                listener.exitLectura(self)
+
+        def accept(self, visitor:ParseTreeVisitor):
+            if hasattr( visitor, "visitLectura" ):
+                return visitor.visitLectura(self)
+            else:
+                return visitor.visitChildren(self)
+
+
+    class CanalContext(InstruccionContext):
+
+        def __init__(self, parser, ctx:ParserRuleContext): # actually a BazilioParser.InstruccionContext
+            super().__init__(parser)
+            self.copyFrom(ctx)
+
+        def CANAL(self):
+            return self.getToken(BazilioParser.CANAL, 0)
+        def expr(self):
+            return self.getTypedRuleContext(BazilioParser.ExprContext,0)
+
+
+        def enterRule(self, listener:ParseTreeListener):
+            if hasattr( listener, "enterCanal" ):
+                listener.enterCanal(self)
+
+        def exitRule(self, listener:ParseTreeListener):
+            if hasattr( listener, "exitCanal" ):
+                listener.exitCanal(self)
+
+        def accept(self, visitor:ParseTreeVisitor):
+            if hasattr( visitor, "visitCanal" ):
+                return visitor.visitCanal(self)
+            else:
+                return visitor.visitChildren(self)
+
+
+    class AgregadoContext(InstruccionContext):
+
+        def __init__(self, parser, ctx:ParserRuleContext): # actually a BazilioParser.InstruccionContext
+            super().__init__(parser)
+            self.copyFrom(ctx)
+
+        def VAR(self):
+            return self.getToken(BazilioParser.VAR, 0)
+        def AGREGA(self):
+            return self.getToken(BazilioParser.AGREGA, 0)
+        def expr(self):
+            return self.getTypedRuleContext(BazilioParser.ExprContext,0)
+
+
+        def enterRule(self, listener:ParseTreeListener):
+            if hasattr( listener, "enterAgregado" ):
+                listener.enterAgregado(self)
+
+        def exitRule(self, listener:ParseTreeListener):
+            if hasattr( listener, "exitAgregado" ):
+                listener.exitAgregado(self)
+
+        def accept(self, visitor:ParseTreeVisitor):
+            if hasattr( visitor, "visitAgregado" ):
+                return visitor.visitAgregado(self)
+            else:
+                return visitor.visitChildren(self)
+
+
+    class ReproduccionContext(InstruccionContext):
+
+        def __init__(self, parser, ctx:ParserRuleContext): # actually a BazilioParser.InstruccionContext
+            super().__init__(parser)
+            self.copyFrom(ctx)
+
+        def TOCA(self):
+            return self.getToken(BazilioParser.TOCA, 0)
+        def expr(self):
+            return self.getTypedRuleContext(BazilioParser.ExprContext,0)
+
+
+        def enterRule(self, listener:ParseTreeListener):
+            if hasattr( listener, "enterReproduccion" ):
+                listener.enterReproduccion(self)
+
+        def exitRule(self, listener:ParseTreeListener):
+            if hasattr( listener, "exitReproduccion" ):
+                listener.exitReproduccion(self)
+
+        def accept(self, visitor:ParseTreeVisitor):
+            if hasattr( visitor, "visitReproduccion" ):
+                return visitor.visitReproduccion(self)
+            else:
+                return visitor.visitChildren(self)
+
+
+    class InvocacionContext(InstruccionContext):
+
+        def __init__(self, parser, ctx:ParserRuleContext): # actually a BazilioParser.InstruccionContext
+            super().__init__(parser)
+            self.copyFrom(ctx)
+
+        def PROC_ID(self):
+            return self.getToken(BazilioParser.PROC_ID, 0)
+        def expr(self, i:int=None):
+            if i is None:
+                return self.getTypedRuleContexts(BazilioParser.ExprContext)
+            else:
+                return self.getTypedRuleContext(BazilioParser.ExprContext,i)
+
+
+        def enterRule(self, listener:ParseTreeListener):
+            if hasattr( listener, "enterInvocacion" ):
+                listener.enterInvocacion(self)
+
+        def exitRule(self, listener:ParseTreeListener):
+            if hasattr( listener, "exitInvocacion" ):
+                listener.exitInvocacion(self)
+
+        def accept(self, visitor:ParseTreeVisitor):
+            if hasattr( visitor, "visitInvocacion" ):
+                return visitor.visitInvocacion(self)
             else:
                 return visitor.visitChildren(self)
 
@@ -482,114 +688,53 @@ class BazilioParser ( Parser ):
                 return visitor.visitChildren(self)
 
 
-    class LecturaContext(InstruccionContext):
+    class TempoContext(InstruccionContext):
 
         def __init__(self, parser, ctx:ParserRuleContext): # actually a BazilioParser.InstruccionContext
             super().__init__(parser)
             self.copyFrom(ctx)
 
-        def LEE(self):
-            return self.getToken(BazilioParser.LEE, 0)
-        def VAR(self):
-            return self.getToken(BazilioParser.VAR, 0)
-
-        def enterRule(self, listener:ParseTreeListener):
-            if hasattr( listener, "enterLectura" ):
-                listener.enterLectura(self)
-
-        def exitRule(self, listener:ParseTreeListener):
-            if hasattr( listener, "exitLectura" ):
-                listener.exitLectura(self)
-
-        def accept(self, visitor:ParseTreeVisitor):
-            if hasattr( visitor, "visitLectura" ):
-                return visitor.visitLectura(self)
-            else:
-                return visitor.visitChildren(self)
-
-
-    class AgregadoContext(InstruccionContext):
-
-        def __init__(self, parser, ctx:ParserRuleContext): # actually a BazilioParser.InstruccionContext
-            super().__init__(parser)
-            self.copyFrom(ctx)
-
-        def VAR(self):
-            return self.getToken(BazilioParser.VAR, 0)
-        def AGREGA(self):
-            return self.getToken(BazilioParser.AGREGA, 0)
+        def TEMPO(self):
+            return self.getToken(BazilioParser.TEMPO, 0)
         def expr(self):
             return self.getTypedRuleContext(BazilioParser.ExprContext,0)
 
 
         def enterRule(self, listener:ParseTreeListener):
-            if hasattr( listener, "enterAgregado" ):
-                listener.enterAgregado(self)
+            if hasattr( listener, "enterTempo" ):
+                listener.enterTempo(self)
 
         def exitRule(self, listener:ParseTreeListener):
-            if hasattr( listener, "exitAgregado" ):
-                listener.exitAgregado(self)
+            if hasattr( listener, "exitTempo" ):
+                listener.exitTempo(self)
 
         def accept(self, visitor:ParseTreeVisitor):
-            if hasattr( visitor, "visitAgregado" ):
-                return visitor.visitAgregado(self)
+            if hasattr( visitor, "visitTempo" ):
+                return visitor.visitTempo(self)
             else:
                 return visitor.visitChildren(self)
 
 
-    class ReproduccionContext(InstruccionContext):
+    class SilencioContext(InstruccionContext):
 
         def __init__(self, parser, ctx:ParserRuleContext): # actually a BazilioParser.InstruccionContext
             super().__init__(parser)
             self.copyFrom(ctx)
 
-        def TOCA(self):
-            return self.getToken(BazilioParser.TOCA, 0)
-        def expr(self):
-            return self.getTypedRuleContext(BazilioParser.ExprContext,0)
-
+        def SILENCIO(self):
+            return self.getToken(BazilioParser.SILENCIO, 0)
 
         def enterRule(self, listener:ParseTreeListener):
-            if hasattr( listener, "enterReproduccion" ):
-                listener.enterReproduccion(self)
+            if hasattr( listener, "enterSilencio" ):
+                listener.enterSilencio(self)
 
         def exitRule(self, listener:ParseTreeListener):
-            if hasattr( listener, "exitReproduccion" ):
-                listener.exitReproduccion(self)
+            if hasattr( listener, "exitSilencio" ):
+                listener.exitSilencio(self)
 
         def accept(self, visitor:ParseTreeVisitor):
-            if hasattr( visitor, "visitReproduccion" ):
-                return visitor.visitReproduccion(self)
-            else:
-                return visitor.visitChildren(self)
-
-
-    class InvocacionContext(InstruccionContext):
-
-        def __init__(self, parser, ctx:ParserRuleContext): # actually a BazilioParser.InstruccionContext
-            super().__init__(parser)
-            self.copyFrom(ctx)
-
-        def PROC_ID(self):
-            return self.getToken(BazilioParser.PROC_ID, 0)
-        def expr(self, i:int=None):
-            if i is None:
-                return self.getTypedRuleContexts(BazilioParser.ExprContext)
-            else:
-                return self.getTypedRuleContext(BazilioParser.ExprContext,i)
-
-
-        def enterRule(self, listener:ParseTreeListener):
-            if hasattr( listener, "enterInvocacion" ):
-                listener.enterInvocacion(self)
-
-        def exitRule(self, listener:ParseTreeListener):
-            if hasattr( listener, "exitInvocacion" ):
-                listener.exitInvocacion(self)
-
-        def accept(self, visitor:ParseTreeVisitor):
-            if hasattr( visitor, "visitInvocacion" ):
-                return visitor.visitInvocacion(self)
+            if hasattr( visitor, "visitSilencio" ):
+                return visitor.visitSilencio(self)
             else:
                 return visitor.visitChildren(self)
 
@@ -636,9 +781,9 @@ class BazilioParser ( Parser ):
         self.enterRule(localctx, 6, self.RULE_instruccion)
         self._la = 0 # Token type
         try:
-            self.state = 77
+            self.state = 89
             self._errHandler.sync(self)
-            la_ = self._interp.adaptivePredict(self._input,7,self._ctx)
+            la_ = self._interp.adaptivePredict(self._input,8,self._ctx)
             if la_ == 1:
                 localctx = BazilioParser.AsignacionContext(self, localctx)
                 self.enterOuterAlt(localctx, 1)
@@ -672,11 +817,11 @@ class BazilioParser ( Parser ):
                         self.state = 43
                         self._errHandler.sync(self)
                         token = self._input.LA(1)
-                        if token in [30]:
+                        if token in [35]:
                             self.state = 41
                             self.match(BazilioParser.TEXTO)
                             pass
-                        elif token in [3, 5, 15, 31, 32, 34]:
+                        elif token in [3, 5, 15, 36, 37, 39]:
                             self.state = 42
                             self.expr(0)
                             pass
@@ -772,6 +917,61 @@ class BazilioParser ( Parser ):
                 self.expr(0)
                 self.state = 75
                 self.match(BazilioParser.T__1)
+                pass
+
+            elif la_ == 10:
+                localctx = BazilioParser.InstrumentoContext(self, localctx)
+                self.enterOuterAlt(localctx, 10)
+                self.state = 77
+                self.match(BazilioParser.INSTRUMENTO)
+                self.state = 80
+                self._errHandler.sync(self)
+                token = self._input.LA(1)
+                if token in [35]:
+                    self.state = 78
+                    self.match(BazilioParser.TEXTO)
+                    pass
+                elif token in [3, 5, 15, 36, 37, 39]:
+                    self.state = 79
+                    self.expr(0)
+                    pass
+                else:
+                    raise NoViableAltException(self)
+
+                pass
+
+            elif la_ == 11:
+                localctx = BazilioParser.TempoContext(self, localctx)
+                self.enterOuterAlt(localctx, 11)
+                self.state = 82
+                self.match(BazilioParser.TEMPO)
+                self.state = 83
+                self.expr(0)
+                pass
+
+            elif la_ == 12:
+                localctx = BazilioParser.CanalContext(self, localctx)
+                self.enterOuterAlt(localctx, 12)
+                self.state = 84
+                self.match(BazilioParser.CANAL)
+                self.state = 85
+                self.expr(0)
+                pass
+
+            elif la_ == 13:
+                localctx = BazilioParser.ClaveContext(self, localctx)
+                self.enterOuterAlt(localctx, 13)
+                self.state = 86
+                self.match(BazilioParser.CLAVE)
+                self.state = 87
+                self.match(BazilioParser.TEXTO)
+                pass
+
+            elif la_ == 14:
+                localctx = BazilioParser.SilencioContext(self, localctx)
+                self.enterOuterAlt(localctx, 14)
+                self.state = 88
+                self.match(BazilioParser.SILENCIO)
                 pass
 
 
@@ -1129,7 +1329,7 @@ class BazilioParser ( Parser ):
         self._la = 0 # Token type
         try:
             self.enterOuterAlt(localctx, 1)
-            self.state = 97
+            self.state = 109
             self._errHandler.sync(self)
             token = self._input.LA(1)
             if token in [15]:
@@ -1137,85 +1337,85 @@ class BazilioParser ( Parser ):
                 self._ctx = localctx
                 _prevctx = localctx
 
-                self.state = 80
+                self.state = 92
                 self.match(BazilioParser.LONG)
-                self.state = 81
+                self.state = 93
                 self.expr(10)
                 pass
             elif token in [3]:
                 localctx = BazilioParser.ParentesisContext(self, localctx)
                 self._ctx = localctx
                 _prevctx = localctx
-                self.state = 82
+                self.state = 94
                 self.match(BazilioParser.T__2)
-                self.state = 83
+                self.state = 95
                 self.expr(0)
-                self.state = 84
+                self.state = 96
                 self.match(BazilioParser.T__3)
                 pass
             elif token in [5]:
                 localctx = BazilioParser.ListaContext(self, localctx)
                 self._ctx = localctx
                 _prevctx = localctx
-                self.state = 86
+                self.state = 98
                 self.match(BazilioParser.T__4)
-                self.state = 90
+                self.state = 102
                 self._errHandler.sync(self)
                 _la = self._input.LA(1)
-                while (((_la) & ~0x3f) == 0 and ((1 << _la) & 23622352936) != 0):
-                    self.state = 87
+                while (((_la) & ~0x3f) == 0 and ((1 << _la) & 755914276904) != 0):
+                    self.state = 99
                     self.expr(0)
-                    self.state = 92
+                    self.state = 104
                     self._errHandler.sync(self)
                     _la = self._input.LA(1)
 
-                self.state = 93
+                self.state = 105
                 self.match(BazilioParser.T__5)
                 pass
-            elif token in [31]:
+            elif token in [36]:
                 localctx = BazilioParser.EnteroContext(self, localctx)
                 self._ctx = localctx
                 _prevctx = localctx
-                self.state = 94
+                self.state = 106
                 self.match(BazilioParser.ENTERO)
                 pass
-            elif token in [32]:
+            elif token in [37]:
                 localctx = BazilioParser.NotaContext(self, localctx)
                 self._ctx = localctx
                 _prevctx = localctx
-                self.state = 95
+                self.state = 107
                 self.match(BazilioParser.NOTA)
                 pass
-            elif token in [34]:
+            elif token in [39]:
                 localctx = BazilioParser.VariableContext(self, localctx)
                 self._ctx = localctx
                 _prevctx = localctx
-                self.state = 96
+                self.state = 108
                 self.match(BazilioParser.VAR)
                 pass
             else:
                 raise NoViableAltException(self)
 
             self._ctx.stop = self._input.LT(-1)
-            self.state = 118
+            self.state = 130
             self._errHandler.sync(self)
-            _alt = self._interp.adaptivePredict(self._input,11,self._ctx)
+            _alt = self._interp.adaptivePredict(self._input,12,self._ctx)
             while _alt!=2 and _alt!=ATN.INVALID_ALT_NUMBER:
                 if _alt==1:
                     if self._parseListeners is not None:
                         self.triggerExitRuleEvent()
                     _prevctx = localctx
-                    self.state = 116
+                    self.state = 128
                     self._errHandler.sync(self)
-                    la_ = self._interp.adaptivePredict(self._input,10,self._ctx)
+                    la_ = self._interp.adaptivePredict(self._input,11,self._ctx)
                     if la_ == 1:
                         localctx = BazilioParser.MulDivContext(self, BazilioParser.ExprContext(self, _parentctx, _parentState))
                         self.pushNewRecursionContext(localctx, _startState, self.RULE_expr)
-                        self.state = 99
+                        self.state = 111
                         if not self.precpred(self._ctx, 9):
                             from antlr4.error.Errors import FailedPredicateException
                             raise FailedPredicateException(self, "self.precpred(self._ctx, 9)")
-                        self.state = 100
+                        self.state = 112
                         localctx.op = self._input.LT(1)
                         _la = self._input.LA(1)
                         if not((((_la) & ~0x3f) == 0 and ((1 << _la) & 1835008) != 0)):
@@ -1223,18 +1423,18 @@ class BazilioParser ( Parser ):
                         else:
                             self._errHandler.reportMatch(self)
                             self.consume()
-                        self.state = 101
+                        self.state = 113
                         self.expr(10)
                         pass
 
                     elif la_ == 2:
                         localctx = BazilioParser.SumaRestaContext(self, BazilioParser.ExprContext(self, _parentctx, _parentState))
                         self.pushNewRecursionContext(localctx, _startState, self.RULE_expr)
-                        self.state = 102
+                        self.state = 114
                         if not self.precpred(self._ctx, 8):
                             from antlr4.error.Errors import FailedPredicateException
                             raise FailedPredicateException(self, "self.precpred(self._ctx, 8)")
-                        self.state = 103
+                        self.state = 115
                         localctx.op = self._input.LT(1)
                         _la = self._input.LA(1)
                         if not(_la==16 or _la==17):
@@ -1242,18 +1442,18 @@ class BazilioParser ( Parser ):
                         else:
                             self._errHandler.reportMatch(self)
                             self.consume()
-                        self.state = 104
+                        self.state = 116
                         self.expr(9)
                         pass
 
                     elif la_ == 3:
                         localctx = BazilioParser.RelacionalContext(self, BazilioParser.ExprContext(self, _parentctx, _parentState))
                         self.pushNewRecursionContext(localctx, _startState, self.RULE_expr)
-                        self.state = 105
+                        self.state = 117
                         if not self.precpred(self._ctx, 7):
                             from antlr4.error.Errors import FailedPredicateException
                             raise FailedPredicateException(self, "self.precpred(self._ctx, 7)")
-                        self.state = 106
+                        self.state = 118
                         localctx.op = self._input.LT(1)
                         _la = self._input.LA(1)
                         if not((((_la) & ~0x3f) == 0 and ((1 << _la) & 125829120) != 0)):
@@ -1261,18 +1461,18 @@ class BazilioParser ( Parser ):
                         else:
                             self._errHandler.reportMatch(self)
                             self.consume()
-                        self.state = 107
+                        self.state = 119
                         self.expr(8)
                         pass
 
                     elif la_ == 4:
                         localctx = BazilioParser.IgualdadContext(self, BazilioParser.ExprContext(self, _parentctx, _parentState))
                         self.pushNewRecursionContext(localctx, _startState, self.RULE_expr)
-                        self.state = 108
+                        self.state = 120
                         if not self.precpred(self._ctx, 6):
                             from antlr4.error.Errors import FailedPredicateException
                             raise FailedPredicateException(self, "self.precpred(self._ctx, 6)")
-                        self.state = 109
+                        self.state = 121
                         localctx.op = self._input.LT(1)
                         _la = self._input.LA(1)
                         if not(_la==21 or _la==22):
@@ -1280,29 +1480,29 @@ class BazilioParser ( Parser ):
                         else:
                             self._errHandler.reportMatch(self)
                             self.consume()
-                        self.state = 110
+                        self.state = 122
                         self.expr(7)
                         pass
 
                     elif la_ == 5:
                         localctx = BazilioParser.IndiceContext(self, BazilioParser.ExprContext(self, _parentctx, _parentState))
                         self.pushNewRecursionContext(localctx, _startState, self.RULE_expr)
-                        self.state = 111
+                        self.state = 123
                         if not self.precpred(self._ctx, 11):
                             from antlr4.error.Errors import FailedPredicateException
                             raise FailedPredicateException(self, "self.precpred(self._ctx, 11)")
-                        self.state = 112
+                        self.state = 124
                         self.match(BazilioParser.T__0)
-                        self.state = 113
+                        self.state = 125
                         self.expr(0)
-                        self.state = 114
+                        self.state = 126
                         self.match(BazilioParser.T__1)
                         pass
 
              
-                self.state = 120
+                self.state = 132
                 self._errHandler.sync(self)
-                _alt = self._interp.adaptivePredict(self._input,11,self._ctx)
+                _alt = self._interp.adaptivePredict(self._input,12,self._ctx)
 
         except RecognitionException as re:
             localctx.exception = re

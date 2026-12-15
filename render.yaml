@@ -1,0 +1,9 @@
+services:
+  - type: web
+    name: bazilio-cloud
+    runtime: docker
+    plan: free
+    region: oregon
+    branch: main
+    healthCheckPath: /salud
+    autoDeploy: true

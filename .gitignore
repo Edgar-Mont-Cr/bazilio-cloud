@@ -1,8 +1,33 @@
 venv/
 __pycache__/
 *.pyc
+*.pyo
+
+# Cachés generados dinámicamente en tiempo de ejecución (no subir a Git)
+programas/cache_notas/
+programas/cache_pdf_paginas/
+
+# Archivos de audio/compilaciones temporales pesados
 programas/*.mp3
 programas/*.wav
 programas/*.midi
 programas/*.pdf
 programas/*.ly
+programas/a2_*
+programas/obra_*
+programas/prueba_*
+ejemplos/*.mp3
+ejemplos/*.wav
+ejemplos/*.midi
+
+# Excepciones necesarias para la app web y pruebas automáticas
+!programas/pdfs_subidos/Beethoven_Virus__Piano_1792872176284.pdf
+!programas/nocturno_actividad1.pdf
+!programas/preludio_dos_manos_actividad2.pdf
+!programas/preludio_dos_manos_actividad2.ly
+
+# Documentos de entrega locales y capturas (no requeridos por el contenedor)
+Actividad_*.pdf
+Manual_de_Practicas_*.pdf
+Reporte_*.pdf
+capturas_actividad3/

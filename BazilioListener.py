@@ -116,6 +116,51 @@ class BazilioListener(ParseTreeListener):
         pass
 
 
+    # Enter a parse tree produced by BazilioParser#Instrumento.
+    def enterInstrumento(self, ctx:BazilioParser.InstrumentoContext):
+        pass
+
+    # Exit a parse tree produced by BazilioParser#Instrumento.
+    def exitInstrumento(self, ctx:BazilioParser.InstrumentoContext):
+        pass
+
+
+    # Enter a parse tree produced by BazilioParser#Tempo.
+    def enterTempo(self, ctx:BazilioParser.TempoContext):
+        pass
+
+    # Exit a parse tree produced by BazilioParser#Tempo.
+    def exitTempo(self, ctx:BazilioParser.TempoContext):
+        pass
+
+
+    # Enter a parse tree produced by BazilioParser#Canal.
+    def enterCanal(self, ctx:BazilioParser.CanalContext):
+        pass
+
+    # Exit a parse tree produced by BazilioParser#Canal.
+    def exitCanal(self, ctx:BazilioParser.CanalContext):
+        pass
+
+
+    # Enter a parse tree produced by BazilioParser#Clave.
+    def enterClave(self, ctx:BazilioParser.ClaveContext):
+        pass
+
+    # Exit a parse tree produced by BazilioParser#Clave.
+    def exitClave(self, ctx:BazilioParser.ClaveContext):
+        pass
+
+
+    # Enter a parse tree produced by BazilioParser#Silencio.
+    def enterSilencio(self, ctx:BazilioParser.SilencioContext):
+        pass
+
+    # Exit a parse tree produced by BazilioParser#Silencio.
+    def exitSilencio(self, ctx:BazilioParser.SilencioContext):
+        pass
+
+
     # Enter a parse tree produced by BazilioParser#Indice.
     def enterIndice(self, ctx:BazilioParser.IndiceContext):
         pass

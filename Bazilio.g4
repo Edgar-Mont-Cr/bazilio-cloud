@@ -16,14 +16,19 @@ IGUAL : '=' ;  DISTINTO : '/=' ;
 MENOR : '<' ;  MAYOR : '>' ;  MENORIGUAL : '<=' ;  MAYORIGUAL : '>=' ;
 
 /* ---------- Palabras reservadas (antes que VAR) ---------- */
-SI      : 'if' ;
-SINO    : 'else' ;
-MIENTRAS: 'while' ;
+SI          : 'if' ;
+SINO        : 'else' ;
+MIENTRAS    : 'while' ;
+INSTRUMENTO : 'instrumento' ;
+TEMPO       : 'tempo' ;
+CANAL       : 'canal' ;
+CLAVE       : 'clave' ;
+SILENCIO    : 'silencio' ;
 
 /* ---------- Valores e identificadores ---------- */
 TEXTO   : '"' ~["\r\n]* '"' | '\u201C' ~[\u201D\r\n]* '\u201D' ;
 ENTERO  : [0-9]+ ;
-NOTA    : [A-G] [0-8]? ;
+NOTA    : [A-G] [#b]? [0-8]? ;
 PROC_ID : [A-Z] [a-zA-Z0-9_]* ;
 VAR     : [a-z] [a-zA-Z0-9_]* ;
 
@@ -47,6 +52,11 @@ instruccion
     | MIENTRAS expr bloque                  # Iteracion
     | VAR AGREGA expr                       # Agregado
     | CORTA VAR '[' expr ']'                # Corte
+    | INSTRUMENTO (TEXTO | expr)            # Instrumento
+    | TEMPO expr                            # Tempo
+    | CANAL expr                            # Canal
+    | CLAVE TEXTO                           # Clave
+    | SILENCIO                              # Silencio
     ;
 
 expr

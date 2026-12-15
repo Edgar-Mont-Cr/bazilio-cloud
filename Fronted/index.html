@@ -1,87 +1,1568 @@
 <!DOCTYPE html>
-<html lang="es">
+<html lang="es" data-theme="dark">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Intérprete Bazilio</title>
-    <script src="https://cdn.tailwindcss.com"></script>
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <title>Plataforma Web Interactiva de Piano v2.2</title>
+    <script src="vendor/tailwind/tailwindcss.js"></script>
+    <link rel="stylesheet" href="vendor/fontawesome/css/all.min.css">
+    <link rel="stylesheet" href="estilos.css">
 </head>
-<body class="bg-slate-950 text-slate-100 min-h-screen flex flex-col items-center justify-center p-6 font-sans">
+<body class="h-screen overflow-hidden flex flex-col select-none">
 
-    <div class="max-w-2xl w-full flex flex-col items-center space-y-6">
-        
-        <h1 class="text-3xl font-bold tracking-wide text-slate-200">Intérprete Bazilio</h1>
-        
-        <div class="w-full flex flex-col space-y-2">
-            <label for="codeEditor" class="text-sm text-slate-400">Ingresa la secuencia de notas separadas por espacios (ej. A5 E5 C5 A4):</label>
-            <textarea id="codeEditor" rows="6" spellcheck="false" class="w-full bg-slate-900 border border-slate-700 rounded-lg p-4 font-mono text-sm text-slate-200 focus:outline-none focus:border-slate-500 shadow-inner resize-none leading-relaxed" placeholder="A5 E5 C5 A4..."></textarea>
-        </div>
+    <!-- ======================================================================
+         ZONA 1: BARRA SUPERIOR DE TRANSPORTE (Controles con Color Semántico)
+         ====================================================================== -->
+    <header class="panel-surface border-b px-4 py-2.5 flex flex-wrap items-center justify-between gap-3 z-20 shrink-0">
 
-        <!-- Botón Verde de Conversión -->
-        <button id="btnGenerar" class="w-full bg-emerald-600 hover:bg-emerald-500 text-white font-semibold py-3 px-6 rounded-lg transition shadow-lg shadow-emerald-950/50 flex items-center justify-center gap-2 cursor-pointer">
-            Convertir a Audio
-        </button>
-
-        <!-- Mensaje de Estado / Error -->
-        <div id="mensajeEstado" class="text-xs text-rose-400 italic text-center h-6 font-mono"></div>
-
-        <!-- Panel de Resultados (Audio y PDF) -->
-        <div id="reproductorContainer" class="w-full bg-slate-900 border border-slate-800 p-4 rounded-lg hidden flex flex-col items-center gap-3 shadow-md">
-            <span class="text-xs text-emerald-400 font-semibold"><i class="fa-solid fa-check-circle mr-1"></i> ¡Audio y partitura generados con éxito!</span>
-            <audio id="audioPlayer" controls class="w-full"></audio>
-            <div class="flex gap-6 text-xs pt-2">
-                <a id="linkPdf" href="#" target="_blank" class="text-indigo-400 hover:underline"><i class="fa-solid fa-file-pdf mr-1"></i> Ver Partitura PDF</a>
-                <a id="linkMidi" href="#" download class="text-amber-400 hover:underline"><i class="fa-solid fa-file-lines mr-1"></i> Descargar MIDI</a>
+        <!-- Menú Lateral y Obra Seleccionada (Azul Cobalto / Cian) -->
+        <div class="flex items-center gap-2.5">
+            <button id="btnToggleMenu" type="button"
+                class="ctrl-partitura subpanel-surface px-3.5 py-2 rounded-xl font-bold text-sm flex items-center gap-2 cursor-pointer"
+                title="Mostrar u ocultar Selección de Partituras">
+                <i class="fa-solid fa-bars text-sky-500"></i>
+                <span>Partituras</span>
+            </button>
+            <div class="flex items-center gap-1 subpanel-surface p-1 rounded-xl text-xs font-bold">
+                <button id="btnVistaPdf" type="button" class="ctrl-partitura seleccionada px-2.5 py-1 rounded-lg cursor-pointer" title="Ver partitura PDF sincronizada">
+                    <i class="fa-solid fa-file-pdf mr-1"></i>PDF
+                </button>
+                <button id="btnVistaEditorAct3" type="button" class="ctrl-partitura px-2.5 py-1 rounded-lg cursor-pointer" title="Abrir Editor Web Bazilio (Actividad 3: /api/ejemplos y /api/ejecutar)">
+                    <i class="fa-solid fa-code mr-1 text-emerald-500"></i>Editor Web
+                </button>
+            </div>
+            <div class="hidden xl:flex flex-col leading-tight pl-1">
+                <span id="tituloObraActiva" class="font-bold text-sm truncate max-w-[185px]">Cargando partitura...</span>
+                <span id="subtituloEstadoPdf" class="text-[11px] text-mut">Seguimiento PDF + 88 teclas</span>
             </div>
         </div>
 
+        <!-- Controles de Transporte y Reproducción (Verde Esmeralda 1.07x) -->
+        <div class="flex items-center gap-2">
+            <button id="btnReiniciar" type="button"
+                class="ctrl-transporte subpanel-surface w-9 h-9 rounded-xl flex items-center justify-center cursor-pointer"
+                title="Reiniciar al inicio">
+                <i class="fa-solid fa-backward-step text-emerald-500"></i>
+            </button>
+
+            <button id="btnPlayPause" type="button"
+                class="ctrl-transporte activo-solido px-4 py-2 rounded-xl font-bold text-sm flex items-center gap-2 cursor-pointer"
+                title="Reproducir o Pausar (Barra espaciadora)">
+                <i class="fa-solid fa-play" id="iconoPlayPause"></i>
+                <span id="textoPlayPause">Reproducir</span>
+            </button>
+
+            <!-- Bucle A-B -->
+            <div class="flex items-center gap-1 subpanel-surface px-2 py-1 rounded-xl">
+                <button id="btnMarcaA" type="button" class="ctrl-transporte px-2 py-1 rounded-lg text-xs font-mono font-bold cursor-pointer" title="Marcar inicio de bucle A">A</button>
+                <button id="btnMarcaB" type="button" class="ctrl-transporte px-2 py-1 rounded-lg text-xs font-mono font-bold cursor-pointer" title="Marcar fin de bucle B">B</button>
+                <button id="btnToggleBucle" type="button" class="ctrl-transporte px-2 py-1 rounded-lg text-xs font-bold cursor-pointer flex items-center gap-1" title="Activar o desactivar bucle A-B">
+                    <i class="fa-solid fa-repeat text-emerald-500"></i>
+                    <span id="etiquetaBucle" class="font-mono text-[11px]">A-B</span>
+                </button>
+            </div>
+
+            <button id="btnModoEspera" type="button"
+                class="ctrl-transporte subpanel-surface px-3 py-2 rounded-xl text-xs font-bold cursor-pointer hidden md:flex items-center gap-1.5"
+                title="Modo Espera: detiene el PDF y el Piano Roll en la nota activa hasta tocarla">
+                <i class="fa-solid fa-hand-sparkles text-emerald-500"></i>
+                <span>Espera</span>
+            </button>
+        </div>
+
+        <!-- Reloj Maestro Sincronizado (PDF + Piano Roll) -->
+        <div class="subpanel-surface px-3.5 py-1.5 rounded-xl flex items-center gap-3 font-mono text-xs">
+            <span id="relojCompas" class="font-bold text-sky-500">Compás 1 · 1/4</span>
+            <span class="text-mut">|</span>
+            <span id="relojTiempo" class="font-semibold">00:00</span>
+            <span class="text-mut hidden sm:inline">|</span>
+            <span id="relojNotasActivas" class="hidden sm:inline font-bold text-amber-500 min-w-[72px] text-center">—</span>
+        </div>
+
+        <!-- Audio, Tempo (20-300) e Instrumento GM (0-127 agrupado por familias) -> Ámbar 1.05x -->
+        <div class="flex items-center gap-2 flex-wrap">
+            <div class="ctrl-audio subpanel-surface px-2.5 py-1.5 rounded-xl flex items-center gap-2" title="Selector de los 128 instrumentos General MIDI (0–127) agrupados por familia">
+                <i class="fa-solid fa-sliders text-amber-500 text-xs"></i>
+                <select id="selectInstrumento" class="text-xs font-semibold focus:outline-none cursor-pointer max-w-[205px]"></select>
+                <input id="inputInstNum" type="number" min="0" max="127" value="0" title="Número General MIDI (0–127)"
+                    class="input-surface w-12 px-1.5 py-0.5 rounded-lg text-xs font-mono font-bold text-center">
+            </div>
+
+            <div class="ctrl-audio subpanel-surface px-2.5 py-1.5 rounded-xl flex items-center gap-1.5" title="Tempo en negras por minuto (20 a 300, por defecto 120)">
+                <i class="fa-solid fa-gauge-high text-amber-500 text-xs"></i>
+                <input id="sliderTempo" type="range" min="20" max="300" value="120" class="w-16 accent-amber-500 cursor-pointer">
+                <input id="inputTempo" type="number" min="20" max="300" value="120" class="input-surface w-14 px-1.5 py-0.5 rounded-lg text-xs font-mono font-bold text-center">
+                <span class="text-[11px] text-mut font-mono">BPM</span>
+            </div>
+
+            <!-- Canales / Manos Separadas (v2.3: Ambas Manos, Solo Mano Derecha MD, Solo Mano Izquierda MI) -->
+            <div class="hidden lg:flex items-center gap-1 subpanel-surface px-1.5 py-1 rounded-xl">
+                <button id="btnManoAmbas" type="button" class="ctrl-audio activo px-2 py-1 rounded-lg text-xs font-bold cursor-pointer" title="Tocar y practicar Ambas Manos (MD + MI)">
+                    Ambas
+                </button>
+                <button id="btnCanalSol" type="button" class="ctrl-audio activo px-2 py-1 rounded-lg text-xs font-bold cursor-pointer" title="Activar/Estudiar Mano Derecha (MD · Pentagrama Superior)">
+                    <span class="inline-block w-2 h-2 rounded-full bg-emerald-500 mr-1"></span>MD · Sol
+                </button>
+                <button id="btnCanalFa" type="button" class="ctrl-audio activo px-2 py-1 rounded-lg text-xs font-bold cursor-pointer" title="Activar/Estudiar Mano Izquierda (MI · Pentagrama Inferior)">
+                    <span class="inline-block w-2 h-2 rounded-full bg-blue-500 mr-1"></span>MI · Fa
+                </button>
+            </div>
+        </div>
+
+        <!-- Apariencia y Guardado Local -> Violeta 1.07x -->
+        <div class="flex items-center gap-2">
+            <button id="btnRespaldoRapido" type="button"
+                class="ctrl-sistema subpanel-surface px-3 py-2 rounded-xl text-xs font-bold flex items-center gap-1.5 cursor-pointer"
+                title="Exportar respaldo portátil local (.json con PDFs y mapas pdf_rect)">
+                <i class="fa-solid fa-hard-drive text-violet-500"></i>
+                <span class="hidden sm:inline">Respaldo</span>
+            </button>
+
+            <button id="btnTema" type="button"
+                class="ctrl-sistema subpanel-surface px-3 py-2 rounded-xl text-xs font-bold flex items-center gap-1.5 cursor-pointer"
+                title="Cambiar entre Diseño Claro (Diurno) y Diseño Oscuro (Nocturno)">
+                <i id="iconoTema" class="fa-solid fa-sun text-violet-400"></i>
+                <span id="textoTema" class="hidden sm:inline">Claro</span>
+            </button>
+        </div>
+    </header>
+
+    <!-- Barra de Validación y Alertas Bazilio (Rojo Carmesí) -->
+    <div id="barraAlertaBazilio" class="hidden ctrl-alerta mx-4 mt-2 px-4 py-2 rounded-xl text-xs font-mono font-semibold flex items-center justify-between gap-3 z-20 shrink-0">
+        <div class="flex items-center gap-2">
+            <i class="fa-solid fa-triangle-exclamation text-rose-500"></i>
+            <span id="textoAlertaBazilio"></span>
+        </div>
+        <button id="btnCerrarAlerta" type="button" class="px-2 py-0.5 rounded hover:bg-rose-500/20 cursor-pointer">✕</button>
     </div>
 
-    <script>
-        const editor = document.getElementById('codeEditor');
-        const btnGenerar = document.getElementById('btnGenerar');
-        const mensajeEstado = document.getElementById('mensajeEstado');
-        const reproductorContainer = document.getElementById('reproductorContainer');
-        const audioPlayer = document.getElementById('audioPlayer');
-        const linkPdf = document.getElementById('linkPdf');
-        const linkMidi = document.getElementById('linkMidi');
+    <!-- ======================================================================
+         CUERPO PRINCIPAL: MENÚ LATERAL + ÁREA CENTRAL CONJUNTA (PDF + PIANO ROLL)
+         ====================================================================== -->
+    <div class="flex-1 flex min-h-0 overflow-hidden relative">
 
-        btnGenerar.addEventListener('click', async () => {
-            const codigo = editor.value.trim();
-            if (!codigo) {
-                mensajeEstado.textContent = "Por favor ingresa una secuencia de notas.";
-                return;
+        <!-- ZONA 2: MENÚ LATERAL CON SELECTOR DE PARTITURAS -->
+        <aside id="menuLateral" class="panel-surface border-r w-80 shrink-0 flex flex-col min-h-0 z-10 transition-all duration-200">
+            <div class="p-4 border-b border-[var(--border-color)] space-y-3">
+                <div class="flex items-center justify-between">
+                    <h2 class="font-extrabold text-sm tracking-wide uppercase flex items-center gap-2">
+                        <i class="fa-solid fa-file-pdf text-sky-500"></i>
+                        Selección de Partituras
+                    </h2>
+                    <span id="contadorObras" class="text-xs font-mono text-mut">0 PDF</span>
+                </div>
+
+                <div class="flex flex-wrap gap-1.5 text-[11px]" id="filtrosEtiqueta">
+                    <button data-tag="TODAS" class="ctrl-partitura seleccionada px-2.5 py-1 rounded-lg font-bold cursor-pointer">Todas</button>
+                    <button data-tag="Favorita" class="ctrl-partitura subpanel-surface px-2.5 py-1 rounded-lg font-semibold cursor-pointer">★ Favorita</button>
+                    <button data-tag="En práctica" class="ctrl-partitura subpanel-surface px-2.5 py-1 rounded-lg font-semibold cursor-pointer">En práctica</button>
+                    <button data-tag="Dominada" class="ctrl-partitura subpanel-surface px-2.5 py-1 rounded-lg font-semibold cursor-pointer">✓ Dominada</button>
+                </div>
+            </div>
+
+            <div id="listaPartiturasMenu" class="flex-1 overflow-y-auto thin-scroll p-3 space-y-2.5"></div>
+
+            <div class="p-3.5 border-t border-[var(--border-color)] space-y-2">
+                <button id="btnAbrirMulticanalA2" type="button"
+                    class="ctrl-transporte activo-solido w-full py-2 px-3 rounded-xl text-xs font-bold cursor-pointer flex items-center justify-center gap-2"
+                    title="Probar y compilar programas multicanal con canal, clave y silencio (Actividad 2)">
+                    <i class="fa-solid fa-layer-group"></i>
+                    <span>Ejemplos Multicanal (Act. 2)</span>
+                </button>
+
+                <div class="grid grid-cols-2 gap-2">
+                    <label class="ctrl-partitura subpanel-surface py-2 px-3 rounded-xl text-xs font-bold text-center cursor-pointer flex items-center justify-center gap-1.5">
+                        <i class="fa-solid fa-file-arrow-up text-sky-500"></i>
+                        <span>Importar PDF</span>
+                        <input id="inputImportarPdf" type="file" accept=".pdf" class="hidden">
+                    </label>
+
+                    <button id="btnAbrirTaller" type="button"
+                        class="ctrl-partitura subpanel-surface py-2 px-3 rounded-xl text-xs font-bold cursor-pointer flex items-center justify-center gap-1.5"
+                        title="Crear nueva partitura escribiendo solo las notas (ej. C4 B5 F#4)">
+                        <i class="fa-solid fa-plus text-sky-500"></i>
+                        <span>Nueva Partitura</span>
+                    </button>
+                </div>
+
+                <div class="grid grid-cols-2 gap-2">
+                    <button id="btnExportarDB" type="button"
+                        class="ctrl-sistema subpanel-surface py-2 px-2.5 rounded-xl text-[11px] font-bold cursor-pointer flex items-center justify-center gap-1.5">
+                        <i class="fa-solid fa-download text-violet-500"></i>
+                        <span>Guardar Respaldo</span>
+                    </button>
+                    <label class="ctrl-sistema subpanel-surface py-2 px-2.5 rounded-xl text-[11px] font-bold text-center cursor-pointer flex items-center justify-center gap-1.5">
+                        <i class="fa-solid fa-upload text-violet-500"></i>
+                        <span>Restaurar</span>
+                        <input id="inputRestaurarDB" type="file" accept=".json" class="hidden">
+                    </label>
+                </div>
+            </div>
+        </aside>
+
+        <!-- ZONA 3: VISTA CONJUNTA PDF CON SEGUIMIENTO NOTA POR NOTA + PIANO ROLL 88 TECLAS -->
+        <main class="flex-1 flex flex-col min-w-0 min-h-0 overflow-hidden">
+
+            <!-- 3A. PANEL SUPERIOR: VISOR LOCAL DE DOBLE CAPA ALINEADA (#pdfCanvasRender + #pdfCursorOverlay) -->
+            <section id="seccionPdfSuperior" class="flex flex-col min-h-0 border-b border-[var(--border-color)]" style="height: 52%;">
+                <div class="panel-surface px-4 py-1.5 border-b border-[var(--border-color)] flex items-center justify-between gap-3 text-xs shrink-0">
+                    <div class="flex items-center gap-2.5 min-w-0">
+                        <span class="px-2 py-0.5 rounded-md bg-sky-500/15 text-sky-500 font-bold font-mono text-[11px]">PDF</span>
+                        <span id="nombrePdfVisor" class="font-bold truncate">Partitura</span>
+                        <span id="etiquetaSeguimientoPdf" class="hidden md:inline-block font-mono text-[11px] px-2.5 py-0.5 rounded-full subpanel-surface text-emerald-500">
+                            Seguimiento nota por nota listo
+                        </span>
+                    </div>
+
+                    <!-- Controles de paginación y acercamiento (60%–180%) -->
+                    <div class="flex items-center gap-1.5">
+                        <button id="btnPagAnt" type="button" class="ctrl-partitura subpanel-surface px-2 py-1 rounded-lg font-bold cursor-pointer" title="Página anterior">
+                            <i class="fa-solid fa-chevron-left"></i>
+                        </button>
+                        <span id="indicadorPaginaPdf" class="font-mono px-1.5 text-[11px]">Pág. 1 / 1</span>
+                        <button id="btnPagSig" type="button" class="ctrl-partitura subpanel-surface px-2 py-1 rounded-lg font-bold cursor-pointer" title="Página siguiente">
+                            <i class="fa-solid fa-chevron-right"></i>
+                        </button>
+
+                        <span class="text-mut mx-1">|</span>
+
+                        <button id="btnZoomMenos" type="button" class="ctrl-partitura subpanel-surface px-2 py-1 rounded-lg font-bold cursor-pointer" title="Alejar PDF">
+                            <i class="fa-solid fa-magnifying-glass-minus"></i>
+                        </button>
+                        <span id="indicadorZoomPdf" class="font-mono font-bold px-1.5 text-[11px] min-w-[44px] text-center">100%</span>
+                        <button id="btnZoomMas" type="button" class="ctrl-partitura subpanel-surface px-2 py-1 rounded-lg font-bold cursor-pointer" title="Acercar PDF">
+                            <i class="fa-solid fa-magnifying-glass-plus"></i>
+                        </button>
+
+                        <button id="btnExpandirPdf" type="button" class="ctrl-partitura subpanel-surface px-2.5 py-1 rounded-lg font-semibold cursor-pointer ml-1" title="Alternar proporción PDF / Piano Roll">
+                            <i class="fa-solid fa-arrows-up-down"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Banda de verificación en vivo para obras multicanal (Actividad 2) -->
+                <div id="barraVerificacionMulticanal"
+                    class="hidden panel-surface px-4 py-1.5 border-b border-[var(--border-color)] flex flex-wrap items-center justify-between gap-2 text-[11px] shrink-0">
+                    <div id="resumenCanalesActivos" class="flex flex-wrap items-center gap-1.5 font-mono"></div>
+                    <div class="flex items-center gap-2">
+                        <span id="badgeMidiFormato" class="px-2 py-0.5 rounded bg-violet-500/15 text-violet-400 font-mono font-bold"></span>
+                        <a id="enlaceDescargarLy" href="#" target="_blank" class="ctrl-partitura subpanel-surface px-2 py-0.5 rounded font-mono font-bold text-sky-400">Ver .ly</a>
+                        <a id="enlaceDescargarMid" href="#" download class="ctrl-partitura subpanel-surface px-2 py-0.5 rounded font-mono font-bold text-emerald-400">Descargar .mid</a>
+                    </div>
+                </div>
+
+                <!-- Escenario del visor PDF de doble capa sincronizada (clic sobre nota para saltar) -->
+                <div id="pdfScrollContainer" class="pdf-stage flex-1 overflow-auto thin-scroll flex justify-center items-start p-4 relative">
+                    <div id="pdfPageStack" title="Haz clic sobre cualquier cabeza de nota de la partitura para escucharla y posicionar el Piano Roll">
+                        <canvas id="pdfCanvasRender"></canvas>
+                        <canvas id="pdfCursorOverlay"></canvas>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 3A-BIS. PANEL SUPERIOR ALTERNATIVO: EDITOR WEB BAZILIO (ACTIVIDAD 3: /api/ejemplos, /api/ejecutar, SALIDA, ERRORES Y DESCARGAS .MID / .LY) -->
+            <section id="seccionEditorAct3" class="hidden flex-col min-h-0 border-b border-[var(--border-color)]" style="height: 54%;">
+                <div class="panel-surface px-4 py-2 border-b border-[var(--border-color)] flex flex-wrap items-center justify-between gap-2 text-xs shrink-0">
+                    <div class="flex flex-wrap items-center gap-2">
+                        <span class="px-2 py-0.5 rounded-md bg-emerald-500/15 text-emerald-400 font-bold font-mono text-[11px]">ACT. 3 · API</span>
+                        <label for="selectEjemploAct3" class="font-bold text-sec">Ejemplo:</label>
+                        <select id="selectEjemploAct3" class="input-surface rounded-lg px-2.5 py-1 text-xs font-semibold cursor-pointer min-w-[165px]"></select>
+                        <button id="btnCargarErrorAct3" type="button"
+                            class="ctrl-alerta px-2.5 py-1 rounded-lg text-[11px] font-bold cursor-pointer"
+                            title="Cargar programa con error para verificar mensajes en pantalla">
+                            <i class="fa-solid fa-bug mr-1"></i>Probar error
+                        </button>
+                    </div>
+
+                    <div class="flex flex-wrap items-center gap-1.5">
+                        <button id="btnEjecutarAct3" type="button"
+                            class="ctrl-transporte activo-solido px-3.5 py-1.5 rounded-lg text-xs font-bold cursor-pointer flex items-center gap-1.5">
+                            <i class="fa-solid fa-terminal"></i>
+                            <span>Ejecutar</span>
+                        </button>
+                        <button id="btnReproducirAct3" type="button"
+                            class="ctrl-transporte subpanel-surface px-3 py-1.5 rounded-lg text-xs font-bold cursor-pointer flex items-center gap-1.5">
+                            <i class="fa-solid fa-play text-emerald-500"></i>
+                            <span>Reproducir</span>
+                        </button>
+                        <button id="btnDetenerAct3" type="button"
+                            class="ctrl-audio subpanel-surface px-3 py-1.5 rounded-lg text-xs font-bold cursor-pointer flex items-center gap-1.5">
+                            <i class="fa-solid fa-stop text-amber-500"></i>
+                            <span>Detener</span>
+                        </button>
+                        <button id="btnDescargarMidAct3" type="button" disabled
+                            class="ctrl-partitura subpanel-surface px-3 py-1.5 rounded-lg text-xs font-bold cursor-pointer disabled:opacity-40 flex items-center gap-1.5">
+                            <i class="fa-solid fa-download text-sky-400"></i>
+                            <span>Descargar .mid</span>
+                        </button>
+                        <button id="btnDescargarLyAct3" type="button" disabled
+                            class="ctrl-partitura subpanel-surface px-3 py-1.5 rounded-lg text-xs font-bold cursor-pointer disabled:opacity-40 flex items-center gap-1.5">
+                            <i class="fa-solid fa-file-lines text-violet-400"></i>
+                            <span>Descargar .ly</span>
+                        </button>
+                    </div>
+                </div>
+
+                <div class="flex-1 grid grid-cols-1 lg:grid-cols-12 gap-3 p-3 min-h-0 overflow-hidden bg-[var(--bg-canvas)]">
+                    <!-- Editor de código Bazilio + Entrada opcional (<r> / <?>) -->
+                    <div class="lg:col-span-7 flex flex-col gap-2 min-h-0">
+                        <div class="flex items-center justify-between text-[11px]">
+                            <span class="font-bold text-sec font-mono">Editor Bazilio (.bzl) → POST /api/ejecutar</span>
+                            <input id="entradaStdinAct3" type="text" placeholder="Entrada opcional (&lt;?&gt;), ej: 5 10"
+                                class="input-surface px-2.5 py-0.5 rounded-lg font-mono text-[11px] w-56">
+                        </div>
+                        <textarea id="editorCodigoAct3" spellcheck="false"
+                            class="input-surface flex-1 w-full p-3 rounded-xl font-mono text-xs leading-relaxed resize-none thin-scroll"
+                            placeholder="Escribe aquí un programa Bazilio o elige un ejemplo de /api/ejemplos..."></textarea>
+                    </div>
+
+                    <!-- Panel derecho: Errores en pantalla, Salida de consola, Resumen de canales y LilyPond -->
+                    <div class="lg:col-span-5 flex flex-col gap-2 min-h-0 overflow-y-auto thin-scroll">
+                        <div id="cajaErrorAct3" class="hidden ctrl-alerta p-3 rounded-xl text-xs font-mono leading-snug shrink-0"></div>
+
+                        <div class="subpanel-surface rounded-xl p-2.5 shrink-0">
+                            <div class="flex items-center justify-between mb-1">
+                                <span class="text-[11px] font-bold uppercase tracking-wide text-sec">Resumen de Ejecución y Canales</span>
+                                <span id="badgeEstadoApiAct3" class="text-[10px] font-mono px-2 py-0.5 rounded bg-sky-500/15 text-sky-400">Listo</span>
+                            </div>
+                            <div id="resumenNotasAct3" class="text-xs font-mono text-sec flex flex-wrap gap-1.5">
+                                Presiona <b>Ejecutar</b> para evaluar el código con Flask.
+                            </div>
+                        </div>
+
+                        <div class="subpanel-surface rounded-xl p-2.5 shrink-0">
+                            <div class="text-[11px] font-bold uppercase tracking-wide text-sec mb-1">Salida de consola (&lt;w&gt;)</div>
+                            <pre id="salidaConsolaAct3" class="font-mono text-xs text-emerald-400 whitespace-pre-wrap max-h-20 overflow-y-auto thin-scroll">— Sin salida de texto —</pre>
+                        </div>
+
+                        <div class="subpanel-surface rounded-xl p-2.5 flex-1 min-h-0 flex flex-col">
+                            <div class="text-[11px] font-bold uppercase tracking-wide text-sec mb-1">Partitura LilyPond (.ly)</div>
+                            <pre id="previewLyAct3" class="font-mono text-[11px] text-mut whitespace-pre overflow-auto flex-1 thin-scroll">— Ejecuta un programa musical para generar .ly y .mid —</pre>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 3B. PANEL INFERIOR: PIANO ROLL DE 88 TECLAS COMPLETAS SIN MANOS (A0–C8) -->
+            <section id="seccionRollInferior" class="flex-1 flex flex-col min-h-0 overflow-hidden">
+                <div class="panel-surface px-4 py-1.5 border-b border-[var(--border-color)] flex flex-wrap items-center justify-between gap-3 text-xs shrink-0">
+                    <div class="flex items-center gap-3">
+                        <span class="font-bold flex items-center gap-1.5">
+                            <i class="fa-solid fa-water text-emerald-500"></i>
+                            Piano Roll · 88 Teclas (A0–C8)
+                        </span>
+                        <span class="hidden md:inline-flex items-center gap-1 text-[11px] text-mut">
+                            <span class="w-2.5 h-2.5 rounded-sm bg-emerald-500 inline-block"></span>MD (#10b981)
+                            <span class="w-2.5 h-2.5 rounded-sm bg-amber-500 inline-block ml-1.5"></span>MD #/b (#f59e0b)
+                            <span class="w-2.5 h-2.5 rounded-sm bg-blue-500 inline-block ml-1.5"></span>MI (#3b82f6)
+                            <span class="w-2.5 h-2.5 rounded-sm bg-cyan-500 inline-block ml-1.5"></span>MI #/b (#06b6d4)
+                        </span>
+                    </div>
+
+                    <div class="flex items-center gap-2 flex-1 max-w-md mx-2">
+                        <input id="barraProgresoCompas" type="range" min="0" max="16" step="0.1" value="0"
+                            class="w-full accent-emerald-500 cursor-pointer" title="Desplazarse a cualquier compás">
+                    </div>
+
+                    <div class="flex items-center gap-1.5">
+                        <button id="btnEncuadre88" type="button"
+                            class="ctrl-partitura seleccionada px-2.5 py-1 rounded-lg font-semibold text-[11px] cursor-pointer">
+                            88 Teclas Completas
+                        </button>
+                        <button id="btnEncuadreC4" type="button"
+                            class="ctrl-partitura subpanel-surface px-2.5 py-1 rounded-lg font-semibold text-[11px] cursor-pointer">
+                            Zoom Centrado en C4
+                        </button>
+                    </div>
+                </div>
+
+                <div id="pianoRollScroll" class="flex-1 overflow-x-auto overflow-y-hidden thin-scroll relative">
+                    <canvas id="canvasPianoRoll88" class="block"></canvas>
+                </div>
+            </section>
+
+        </main>
+    </div>
+
+    <!-- MODAL: CREAR NUEVA PARTITURA (POR NOTAS DIRECTAS O MULTICANAL ACTIVIDAD 2) -->
+    <div id="modalTaller" class="hidden fixed inset-0 bg-black/65 backdrop-blur-xs z-40 flex items-center justify-center p-4">
+        <div class="panel-surface border rounded-2xl w-full max-w-3xl p-6 shadow-2xl space-y-4 max-h-[92vh] overflow-y-auto thin-scroll">
+            <div class="flex items-center justify-between border-b border-[var(--border-color)] pb-3">
+                <h3 class="font-extrabold text-base flex items-center gap-2">
+                    <i class="fa-solid fa-music text-sky-500"></i>
+                    <span id="tituloModalTaller">Crear Nueva Partitura</span>
+                </h3>
+                <button id="btnCerrarTaller" type="button" class="subpanel-surface px-2.5 py-1 rounded-lg text-xs font-bold cursor-pointer">✕</button>
+            </div>
+
+            <!-- Selector de modo: Notas directas vs Multicanal Actividad 2 -->
+            <div class="flex items-center gap-2">
+                <button id="tabModoNotas" type="button"
+                    class="ctrl-partitura seleccionada px-3.5 py-1.5 rounded-xl text-xs font-bold cursor-pointer flex items-center gap-1.5">
+                    <i class="fa-solid fa-keyboard"></i>
+                    <span>Por Notas (MD / MI)</span>
+                </button>
+                <button id="tabModoMulticanal" type="button"
+                    class="ctrl-partitura subpanel-surface px-3.5 py-1.5 rounded-xl text-xs font-bold cursor-pointer flex items-center gap-1.5">
+                    <i class="fa-solid fa-layer-group text-emerald-500"></i>
+                    <span>Multicanal · Actividad 2 (canal, clave, silencio)</span>
+                </button>
+            </div>
+
+            <div>
+                <label class="text-xs font-bold text-sec block mb-1">Título de la partitura</label>
+                <input id="inputTituloNueva" type="text" value="Mi Melodía"
+                    class="input-surface w-full px-3 py-2 rounded-xl text-sm font-semibold">
+            </div>
+
+            <!-- PANEL A: NOTAS DIRECTAS -->
+            <div id="panelModoNotas" class="space-y-3">
+                <div>
+                    <label class="text-xs font-bold text-sec block mb-1">Inserción rápida de notas y acordes (clic para escuchar y agregar)</label>
+                    <div id="barraNotasRapidasModal" class="flex flex-wrap gap-1 pt-0.5">
+                        <button type="button" data-ins-nota="C4" class="ctrl-partitura subpanel-surface px-2 py-1 rounded text-xs font-mono font-bold cursor-pointer">C4</button>
+                        <button type="button" data-ins-nota="C#4" class="ctrl-audio subpanel-surface px-2 py-1 rounded text-xs font-mono font-bold text-amber-500 cursor-pointer">C#4</button>
+                        <button type="button" data-ins-nota="D4" class="ctrl-partitura subpanel-surface px-2 py-1 rounded text-xs font-mono font-bold cursor-pointer">D4</button>
+                        <button type="button" data-ins-nota="Eb4" class="ctrl-audio subpanel-surface px-2 py-1 rounded text-xs font-mono font-bold text-amber-500 cursor-pointer">Eb4</button>
+                        <button type="button" data-ins-nota="E4" class="ctrl-partitura subpanel-surface px-2 py-1 rounded text-xs font-mono font-bold cursor-pointer">E4</button>
+                        <button type="button" data-ins-nota="F4" class="ctrl-partitura subpanel-surface px-2 py-1 rounded text-xs font-mono font-bold cursor-pointer">F4</button>
+                        <button type="button" data-ins-nota="F#4" class="ctrl-audio subpanel-surface px-2 py-1 rounded text-xs font-mono font-bold text-amber-500 cursor-pointer">F#4</button>
+                        <button type="button" data-ins-nota="G4" class="ctrl-partitura subpanel-surface px-2 py-1 rounded text-xs font-mono font-bold cursor-pointer">G4</button>
+                        <button type="button" data-ins-nota="G#4" class="ctrl-audio subpanel-surface px-2 py-1 rounded text-xs font-mono font-bold text-amber-500 cursor-pointer">G#4</button>
+                        <button type="button" data-ins-nota="A4" class="ctrl-partitura subpanel-surface px-2 py-1 rounded text-xs font-mono font-bold cursor-pointer">A4</button>
+                        <button type="button" data-ins-nota="Bb4" class="ctrl-audio subpanel-surface px-2 py-1 rounded text-xs font-mono font-bold text-amber-500 cursor-pointer">Bb4</button>
+                        <button type="button" data-ins-nota="B4" class="ctrl-partitura subpanel-surface px-2 py-1 rounded text-xs font-mono font-bold cursor-pointer">B4</button>
+                        <button type="button" data-ins-nota="C5" class="ctrl-partitura subpanel-surface px-2 py-1 rounded text-xs font-mono font-bold cursor-pointer">C5</button>
+                        <button type="button" data-ins-nota="B5" class="ctrl-partitura subpanel-surface px-2 py-1 rounded text-xs font-mono font-bold cursor-pointer">B5</button>
+                        <button type="button" data-ins-nota="(E4 A4 C5)" class="ctrl-transporte subpanel-surface px-2 py-1 rounded text-xs font-mono font-bold text-emerald-400 cursor-pointer" title="Insertar acorde de La menor">(E4 A4 C5)</button>
+                        <button type="button" data-ins-nota="(D4 G#4 B4)" class="ctrl-transporte subpanel-surface px-2 py-1 rounded text-xs font-mono font-bold text-emerald-400 cursor-pointer" title="Insertar acorde dominante">(D4 G#4 B4)</button>
+                    </div>
+                </div>
+
+                <div>
+                    <label class="text-xs font-bold text-sec block mb-1">
+                        Mano Derecha · MD (acepta notas simples y acordes entre paréntesis: <code class="text-emerald-500 font-bold">(E4 A4 C5) B4 C5 B5</code>)
+                    </label>
+                    <textarea id="textareaTallerBzl" rows="3" spellcheck="false"
+                        class="input-surface w-full p-3 rounded-xl font-mono text-sm leading-relaxed"
+                        placeholder="(E4 A4 C5) B4 (D4 G#4 B4) A4 C5 B5"></textarea>
+                </div>
+
+                <div>
+                    <label class="text-xs font-bold text-sec block mb-1">
+                        Mano Izquierda · MI en Clave de Fa (soporta octavas y acordes: <code class="text-sky-500 font-bold">(A1 A2) E2</code>, se une con <code class="text-sky-500 font-bold">==</code>)
+                    </label>
+                    <input id="inputTallerNotasFa" type="text" spellcheck="false"
+                        class="input-surface w-full px-3 py-2 rounded-xl font-mono text-sm"
+                        placeholder="Opcional: (A1 A2) E2 (G#1 G#2) E2 (A1 A2) E2">
+                </div>
+            </div>
+
+            <!-- PANEL B: MULTICANAL ACTIVIDAD 2 -->
+            <div id="panelModoMulticanal" class="hidden space-y-3">
+                <div>
+                    <label class="text-xs font-bold text-sec block mb-1.5">Ejemplos listos para cargar y verificar (clic para cargar código Bazilio)</label>
+                    <div id="botonesEjemplosA2" class="grid grid-cols-1 sm:grid-cols-2 gap-2"></div>
+                </div>
+
+                <div>
+                    <label class="text-xs font-bold text-sec block mb-1">
+                        Código Bazilio Multicanal (<code class="text-emerald-500">canal 1..8</code>, <code class="text-sky-500">clave "sol"/"fa"</code>, <code class="text-amber-500">silencio</code>, <code class="text-violet-400">instrumento</code>, <code class="text-rose-400">tempo</code>)
+                    </label>
+                    <textarea id="textareaMulticanalBzl" rows="11" spellcheck="false"
+                        class="input-surface w-full p-3 rounded-xl font-mono text-xs leading-relaxed"
+                        placeholder='Main |:&#10;    tempo 108&#10;    canal 1&#10;    clave "sol"&#10;    instrumento "violin"&#10;    (:) {D4 F4 A4 Bb4}&#10;    canal 2&#10;    clave "fa"&#10;    instrumento "cello"&#10;    (:) D3 silencio (:) A2&#10;:|'></textarea>
+                </div>
+            </div>
+
+            <div id="alertaModalBazilio" class="hidden ctrl-alerta px-3.5 py-2.5 rounded-xl text-xs font-mono"></div>
+
+            <div class="flex justify-end gap-2.5 pt-2">
+                <button id="btnCancelarTaller" type="button" class="subpanel-surface px-4 py-2 rounded-xl text-xs font-bold cursor-pointer">
+                    Cancelar
+                </button>
+                <button id="btnCompilarGuardarPdf" type="button"
+                    class="ctrl-transporte activo-solido px-5 py-2 rounded-xl text-xs font-bold cursor-pointer flex items-center gap-2">
+                    <i class="fa-solid fa-file-pdf"></i>
+                    <span id="txtBtnCompilarModal">Crear Partitura PDF</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script src="vendor/pdfjs/pdf.min.js"></script>
+    <script src="almacenamiento.js"></script>
+    <script src="bazilio-ui.js"></script>
+    <script src="pianoroll88.js"></script>
+    <script>
+        (function () {
+            const { LocalDB, Preferencias, blobABase64 } = window.BazilioStorage;
+            const Motor = window.BazilioMotor;
+
+            // Referencias DOM
+            const btnToggleMenu = document.getElementById("btnToggleMenu");
+            const menuLateral = document.getElementById("menuLateral");
+            const listaPartiturasMenu = document.getElementById("listaPartiturasMenu");
+            const contadorObras = document.getElementById("contadorObras");
+            const tituloObraActiva = document.getElementById("tituloObraActiva");
+            const nombrePdfVisor = document.getElementById("nombrePdfVisor");
+            const etiquetaSeguimientoPdf = document.getElementById("etiquetaSeguimientoPdf");
+            const indicadorZoomPdf = document.getElementById("indicadorZoomPdf");
+            const indicadorPaginaPdf = document.getElementById("indicadorPaginaPdf");
+
+            const btnReiniciar = document.getElementById("btnReiniciar");
+            const btnPlayPause = document.getElementById("btnPlayPause");
+            const iconoPlayPause = document.getElementById("iconoPlayPause");
+            const textoPlayPause = document.getElementById("textoPlayPause");
+            const btnMarcaA = document.getElementById("btnMarcaA");
+            const btnMarcaB = document.getElementById("btnMarcaB");
+            const btnToggleBucle = document.getElementById("btnToggleBucle");
+            const etiquetaBucle = document.getElementById("etiquetaBucle");
+            const btnModoEspera = document.getElementById("btnModoEspera");
+
+            const relojCompas = document.getElementById("relojCompas");
+            const relojTiempo = document.getElementById("relojTiempo");
+            const relojNotasActivas = document.getElementById("relojNotasActivas");
+
+            const selectInstrumento = document.getElementById("selectInstrumento");
+            const inputInstNum = document.getElementById("inputInstNum");
+            const sliderTempo = document.getElementById("sliderTempo");
+            const inputTempo = document.getElementById("inputTempo");
+            const btnManoAmbas = document.getElementById("btnManoAmbas");
+            const btnCanalSol = document.getElementById("btnCanalSol");
+            const btnCanalFa = document.getElementById("btnCanalFa");
+
+            const btnRespaldoRapido = document.getElementById("btnRespaldoRapido");
+            const btnExportarDB = document.getElementById("btnExportarDB");
+            const inputRestaurarDB = document.getElementById("inputRestaurarDB");
+            const btnTema = document.getElementById("btnTema");
+            const iconoTema = document.getElementById("iconoTema");
+            const textoTema = document.getElementById("textoTema");
+
+            const barraAlertaBazilio = document.getElementById("barraAlertaBazilio");
+            const textoAlertaBazilio = document.getElementById("textoAlertaBazilio");
+            const btnCerrarAlerta = document.getElementById("btnCerrarAlerta");
+
+            const barraProgresoCompas = document.getElementById("barraProgresoCompas");
+            const btnEncuadre88 = document.getElementById("btnEncuadre88");
+            const btnEncuadreC4 = document.getElementById("btnEncuadreC4");
+            const seccionPdfSuperior = document.getElementById("seccionPdfSuperior");
+            const btnExpandirPdf = document.getElementById("btnExpandirPdf");
+
+            const inputImportarPdf = document.getElementById("inputImportarPdf");
+            const modalTaller = document.getElementById("modalTaller");
+            const btnAbrirTaller = document.getElementById("btnAbrirTaller");
+            const btnCerrarTaller = document.getElementById("btnCerrarTaller");
+            const btnCancelarTaller = document.getElementById("btnCancelarTaller");
+            const btnCompilarGuardarPdf = document.getElementById("btnCompilarGuardarPdf");
+            const inputTituloNueva = document.getElementById("inputTituloNueva");
+            const textareaTallerBzl = document.getElementById("textareaTallerBzl");
+            const alertaModalBazilio = document.getElementById("alertaModalBazilio");
+
+            let catalogoObras = [];
+            let obraActual = null;
+            let filtroTag = "TODAS";
+            let zoomPdfActual = Preferencias.getZoomPdf();
+            let pdfExpandido = false;
+
+            function mostrarAlertaBazilio(mensaje) {
+                textoAlertaBazilio.textContent = mensaje;
+                barraAlertaBazilio.classList.remove("hidden");
+            }
+            function ocultarAlertaBazilio() {
+                barraAlertaBazilio.classList.add("hidden");
+            }
+            btnCerrarAlerta.addEventListener("click", ocultarAlertaBazilio);
+
+            /* ---------- Visor PDF Doble Capa (#pdfCanvasRender + #pdfCursorOverlay) ---------- */
+            let roll = null;
+            const visorPdf = new Motor.VisorPdfSincronizado(
+                document.getElementById("pdfCanvasRender"),
+                document.getElementById("pdfCursorOverlay"),
+                document.getElementById("pdfScrollContainer"),
+                (eventoClicado) => {
+                    if (!roll) return;
+                    roll.irABeat(eventoClicado.beatInicio);
+                    Motor.audio.tocarMidi(eventoClicado.midi, 0.55, roll.instrumento, 1.0);
+                    visorPdf.dibujarCapaSeguimiento([eventoClicado], []);
+                }
+            );
+            visorPdf.zoomPorcentaje = zoomPdfActual;
+            indicadorZoomPdf.textContent = `${zoomPdfActual}%`;
+
+            /* ---------- Piano Roll de 88 Teclas acoplado al Reloj Maestro ---------- */
+            roll = new window.PianoRoll88(
+                document.getElementById("canvasPianoRoll88"),
+                document.getElementById("pianoRollScroll"),
+                {
+                    modoEncuadre: Preferencias.getModoEncuadre88(),
+                    onEstadoCambio: (st) => {
+                        iconoPlayPause.className = st.reproduciendo ? "fa-solid fa-pause" : "fa-solid fa-play";
+                        textoPlayPause.textContent = st.reproduciendo ? "Pausar" : "Reproducir";
+
+                        relojCompas.textContent = `Compás ${st.compas} · ${st.pulso}/${st.compasBeats}`;
+                        if (st.tempo && document.activeElement !== inputTempo && document.activeElement !== sliderTempo) {
+                            sliderTempo.value = String(st.tempo);
+                            inputTempo.value = String(st.tempo);
+                        }
+                        const min = String(Math.floor(st.segTranscurridos / 60)).padStart(2, "0");
+                        const seg = String(Math.floor(st.segTranscurridos % 60)).padStart(2, "0");
+                        relojTiempo.textContent = `${min}:${seg}`;
+
+                        if (st.notasActivas.length) {
+                            const nombres = [...new Set(st.notasActivas.map((n) => n.original || n.nombre))].slice(0, 4).join(" ");
+                            relojNotasActivas.textContent = nombres;
+                            etiquetaSeguimientoPdf.textContent = `Compás ${st.compas} · Nota activa: ${nombres}`;
+                        } else if (st.esperandoMidi.length) {
+                            const esp = st.esperandoMidi.map((m) => Motor.MAPA_MIDI_TECLA.get(m)?.nombre || m).join(" ");
+                            relojNotasActivas.textContent = `Toca: ${esp}`;
+                            etiquetaSeguimientoPdf.textContent = `Modo Espera · Toca ${esp}`;
+                        } else {
+                            relojNotasActivas.textContent = "—";
+                            etiquetaSeguimientoPdf.textContent = `Compás ${st.compas} · Pulso ${st.pulso}/${st.compasBeats}`;
+                        }
+
+                        // Iluminar simultáneamente la cabeza de nota sobre el PDF (#pdfCursorOverlay)
+                        visorPdf.dibujarCapaSeguimiento(
+                            st.notasActivas,
+                            st.eventosEnEspera || [],
+                            (pag, total) => {
+                                indicadorPaginaPdf.textContent = `Pág. ${pag} / ${total}`;
+                            }
+                        );
+
+                        barraProgresoCompas.max = String(Math.max(4, st.totalBeats));
+                        if (document.activeElement !== barraProgresoCompas) {
+                            barraProgresoCompas.value = String(Math.max(0, st.beatActual));
+                        }
+                    },
+                }
+            );
+
+            Motor.iniciarWebMIDI((midiNote, activa) => roll.pulsarTeclaUsuario(midiNote, activa));
+
+            /* ---------- Tema Claro / Oscuro ---------- */
+            function actualizarBotonTema() {
+                const esClaro = Preferencias.getTema() === "light";
+                iconoTema.className = esClaro ? "fa-solid fa-moon text-violet-600" : "fa-solid fa-sun text-violet-400";
+                textoTema.textContent = esClaro ? "Oscuro" : "Claro";
+                roll.dibujar();
+            }
+            btnTema.addEventListener("click", () => {
+                Preferencias.setTema(Preferencias.getTema() === "light" ? "dark" : "light");
+                actualizarBotonTema();
+            });
+            actualizarBotonTema();
+
+            /* ---------- Apartado 1: Selector de 128 Instrumentos GM por Familias ---------- */
+            selectInstrumento.innerHTML = Motor.GRUPOS_FAMILIAS_GM.map((grupo) => {
+                const opciones = Motor.INSTRUMENTOS_128
+                    .filter((inst) => inst.num >= grupo.desde && inst.num <= grupo.hasta)
+                    .map((inst) => `<option value="${inst.nombre}" data-num="${inst.num}">${inst.etiqueta}</option>`)
+                    .join("");
+                return `<optgroup label="${grupo.titulo}">${opciones}</optgroup>`;
+            }).join("");
+
+            async function fijarInstrumentoUI(valorNombreONum) {
+                const str = String(valorNombreONum ?? "piano").trim().toLowerCase();
+                let encontrado = Motor.INSTRUMENTOS_128.find(
+                    (i) => i.nombre.toLowerCase() === str || String(i.num) === str || i.descripcion.toLowerCase() === str
+                );
+                if (!encontrado && /^\d+$/.test(str)) {
+                    const n = parseInt(str, 10);
+                    if (n >= 0 && n <= 127) encontrado = Motor.INSTRUMENTOS_128[n];
+                }
+                if (!encontrado) encontrado = Motor.INSTRUMENTOS_128[0];
+
+                selectInstrumento.value = encontrado.nombre;
+                inputInstNum.value = String(encontrado.num);
+                roll.instrumento = String(encontrado.num);
+                Preferencias.setInstrumento(encontrado.nombre);
+                await Motor.audio.precargarInstrumento(String(encontrado.num));
+            }
+            fijarInstrumentoUI(Preferencias.getInstrumento());
+
+            selectInstrumento.addEventListener("change", async () => {
+                ocultarAlertaBazilio();
+                roll.forzarInstrumentoGlobal = true;
+                await fijarInstrumentoUI(selectInstrumento.value);
+                // Reproducir nota real del banco acústico una vez decodificado en memoria
+                Motor.audio.tocarMidi(60, 0.72, roll.instrumento, 0.95);
+            });
+
+            inputInstNum.addEventListener("change", async () => {
+                const n = Number(inputInstNum.value);
+                if (!Number.isInteger(n) || n < 0 || n > 127) {
+                    mostrarAlertaBazilio(`Error: el número de instrumento (${inputInstNum.value}) debe estar entre 0 y 127.`);
+                    return;
+                }
+                ocultarAlertaBazilio();
+                roll.forzarInstrumentoGlobal = true;
+                await fijarInstrumentoUI(n);
+                Motor.audio.tocarMidi(60, 0.72, roll.instrumento, 0.95);
+            });
+
+            function aplicarTempo(valorRaw) {
+                const val = Motor.validarTempo(Number(valorRaw));
+                if (!val.valido) {
+                    mostrarAlertaBazilio(val.error);
+                    return;
+                }
+                ocultarAlertaBazilio();
+                sliderTempo.value = String(val.valor);
+                inputTempo.value = String(val.valor);
+                roll.tempo = val.valor;
+                Preferencias.setTempo(val.valor);
+            }
+            aplicarTempo(Preferencias.getTempo());
+            sliderTempo.addEventListener("input", () => aplicarTempo(sliderTempo.value));
+            inputTempo.addEventListener("change", () => aplicarTempo(inputTempo.value));
+
+            /* ---------- Transporte, Bucle A-B, Modo Espera y Manos ---------- */
+            btnPlayPause.addEventListener("click", () => roll.alternarReproduccion());
+            btnReiniciar.addEventListener("click", () => roll.reiniciar());
+
+            function refrescarUI_Bucle() {
+                const a = roll.bucleBeatA !== null ? `C${Math.floor(roll.bucleBeatA / roll.compasBeats) + 1}` : "A";
+                const b = roll.bucleBeatB !== null ? `C${Math.floor(roll.bucleBeatB / roll.compasBeats) + 1}` : "B";
+                etiquetaBucle.textContent = `${a}-${b}`;
+                btnToggleBucle.classList.toggle("activo-solido", roll.bucleActivo);
+                if (obraActual) {
+                    obraActual.bucleA = roll.bucleBeatA;
+                    obraActual.bucleB = roll.bucleBeatB;
+                    LocalDB.guardarObra(obraActual);
+                }
+            }
+            btnMarcaA.addEventListener("click", () => { roll.marcarBucleA(); refrescarUI_Bucle(); });
+            btnMarcaB.addEventListener("click", () => { roll.marcarBucleB(); refrescarUI_Bucle(); });
+            btnToggleBucle.addEventListener("click", () => { roll.alternarBucle(); refrescarUI_Bucle(); });
+
+            btnModoEspera.addEventListener("click", () => {
+                roll.modoEspera = !roll.modoEspera;
+                btnModoEspera.classList.toggle("activo-solido", roll.modoEspera);
+            });
+
+            function actualizarBotonesManosUI() {
+                const ambasActivas = !roll.silenciarSol && !roll.silenciarFa;
+                if (btnManoAmbas) {
+                    btnManoAmbas.classList.toggle("activo", ambasActivas);
+                    btnManoAmbas.style.opacity = ambasActivas ? "1" : "0.55";
+                }
+                btnCanalSol.classList.toggle("activo", !roll.silenciarSol);
+                btnCanalSol.style.opacity = roll.silenciarSol ? "0.45" : "1";
+                btnCanalFa.classList.toggle("activo", !roll.silenciarFa);
+                btnCanalFa.style.opacity = roll.silenciarFa ? "0.45" : "1";
             }
 
-            mensajeEstado.textContent = "Procesando partitura...";
-            mensajeEstado.className = "text-xs text-amber-400 italic text-center h-6 font-mono";
-            reproductorContainer.classList.add('hidden');
+            if (btnManoAmbas) {
+                btnManoAmbas.addEventListener("click", () => {
+                    roll.setModoManos("ambas");
+                    actualizarBotonesManosUI();
+                });
+            }
+            btnCanalSol.addEventListener("click", () => {
+                if (!roll.silenciarSol && !roll.silenciarFa) {
+                    roll.setModoManos("md");
+                } else {
+                    roll.silenciarSol = !roll.silenciarSol;
+                    if (roll.silenciarSol && roll.silenciarFa) roll.silenciarFa = false;
+                    roll.dibujar();
+                }
+                actualizarBotonesManosUI();
+            });
+            btnCanalFa.addEventListener("click", () => {
+                if (!roll.silenciarSol && !roll.silenciarFa) {
+                    roll.setModoManos("mi");
+                } else {
+                    roll.silenciarFa = !roll.silenciarFa;
+                    if (roll.silenciarSol && roll.silenciarFa) roll.silenciarSol = false;
+                    roll.dibujar();
+                }
+                actualizarBotonesManosUI();
+            });
+            actualizarBotonesManosUI();
 
-            try {
-                const response = await fetch('/api/compilar-generar', {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({ codigo, nombre: 'partitura_usuario.bzl' })
+            barraProgresoCompas.addEventListener("input", () => {
+                roll.irABeat(parseFloat(barraProgresoCompas.value));
+            });
+
+            /* ---------- Encuadre de las 88 Teclas ---------- */
+            function actualizarBotonesEncuadre(modo) {
+                Preferencias.setModoEncuadre88(modo);
+                btnEncuadre88.className = `ctrl-partitura px-2.5 py-1 rounded-lg font-semibold text-[11px] cursor-pointer ${modo === "ajustar" ? "seleccionada" : "subpanel-surface"}`;
+                btnEncuadreC4.className = `ctrl-partitura px-2.5 py-1 rounded-lg font-semibold text-[11px] cursor-pointer ${modo === "zoom_c4" ? "seleccionada" : "subpanel-surface"}`;
+                roll.setModoEncuadre(modo);
+            }
+            btnEncuadre88.addEventListener("click", () => actualizarBotonesEncuadre("ajustar"));
+            btnEncuadreC4.addEventListener("click", () => actualizarBotonesEncuadre("zoom_c4"));
+            actualizarBotonesEncuadre(Preferencias.getModoEncuadre88());
+
+            /* ---------- Controles de Página y Acercamiento del Visor PDF ---------- */
+            function refrescarIndicadoresPdf() {
+                indicadorZoomPdf.textContent = `${visorPdf.zoomPorcentaje}%`;
+                indicadorPaginaPdf.textContent = `Pág. ${visorPdf.paginaActual} / ${visorPdf.numPaginas}`;
+            }
+
+            document.getElementById("btnZoomMas").addEventListener("click", async () => {
+                zoomPdfActual = Math.min(180, zoomPdfActual + 15);
+                Preferencias.setZoomPdf(zoomPdfActual);
+                await visorPdf.cambiarZoom(zoomPdfActual);
+                refrescarIndicadoresPdf();
+            });
+            document.getElementById("btnZoomMenos").addEventListener("click", async () => {
+                zoomPdfActual = Math.max(60, zoomPdfActual - 15);
+                Preferencias.setZoomPdf(zoomPdfActual);
+                await visorPdf.cambiarZoom(zoomPdfActual);
+                refrescarIndicadoresPdf();
+            });
+            document.getElementById("btnPagAnt").addEventListener("click", async () => {
+                await visorPdf.irAPagina(visorPdf.paginaActual - 1);
+                refrescarIndicadoresPdf();
+            });
+            document.getElementById("btnPagSig").addEventListener("click", async () => {
+                await visorPdf.irAPagina(visorPdf.paginaActual + 1);
+                refrescarIndicadoresPdf();
+            });
+            btnExpandirPdf.addEventListener("click", () => {
+                pdfExpandido = !pdfExpandido;
+                seccionPdfSuperior.style.height = pdfExpandido ? "66%" : "52%";
+                setTimeout(() => {
+                    roll.redimensionar();
+                    visorPdf.renderizarPagina();
+                }, 60);
+            });
+
+            btnToggleMenu.addEventListener("click", () => {
+                menuLateral.classList.toggle("hidden");
+                setTimeout(() => {
+                    roll.redimensionar();
+                    visorPdf.renderizarPagina();
+                }, 60);
+            });
+
+            window.addEventListener("resize", () => {
+                visorPdf.renderizarPagina();
+            });
+
+            /* ---------- Selección de Partitura con Mapas pdf_rect Sincronizados ---------- */
+            async function seleccionarPartitura(obra) {
+                if (!obra) return;
+                obraActual = obra;
+                Preferencias.setUltimaPartituraId(obra.id);
+                ocultarAlertaBazilio();
+
+                tituloObraActiva.textContent = obra.titulo;
+                nombrePdfVisor.textContent = `${obra.titulo}.pdf`;
+
+                // Obtener o actualizar notas, ritmo exacto 4/4 y coordenadas pdf_rect si provienen de versión anterior
+                const faltaRects = !Array.isArray(obra.eventos) || obra.eventos.length === 0;
+                const requiereUpgradeExacto = obra.motorScoreVersion !== "2.4-hq";
+                const archivoConsulta = obra.archivoServidor || (obra.pdfUrlServidor ? obra.pdfUrlServidor.split("/").pop() : "");
+                if ((faltaRects || !obra.notasTexto || requiereUpgradeExacto) && archivoConsulta) {
+                    try {
+                        const resp = await fetch("/api/leer-pdf", {
+                            method: "POST",
+                            headers: { "Content-Type": "application/json" },
+                            body: JSON.stringify({ archivo: archivoConsulta }),
+                        });
+                        const data = await resp.json();
+                        if (data.exito) {
+                            obra.notasTexto = data.notas_texto;
+                            obra.eventos = data.eventos || [];
+                            obra.tempos = data.tempos || [];
+                            obra.compas = data.compas || "4/4";
+                            obra.tempo = data.tempo || 120;
+                            obra.instrumento = data.instrumento || "piano";
+                            obra.motorScoreVersion = "2.4-hq";
+                        }
+                    } catch {}
+                }
+
+                // Cachear el archivo PDF binario en BazilioPianoDB_v22 para autonomía 100 % offline
+                if (!obra.pdfDataUrl && obra.pdfUrlServidor) {
+                    LocalDB.cachearPdfDesdeUrl(obra.pdfUrlServidor).then((b64) => {
+                        if (b64) {
+                            obra.pdfDataUrl = b64;
+                            LocalDB.guardarObra(obra);
+                            renderizarMenuPartituras();
+                        }
+                    });
+                } else {
+                    await LocalDB.guardarObra(obra);
+                }
+
+                if (obra.tempo) aplicarTempo(obra.tempo);
+                if (obra.instrumento !== undefined) fijarInstrumentoUI(obra.instrumento);
+
+                const parsed = Motor.extraerEventosMusicales(obra.notasTexto || "", obra.eventos || null);
+                if (parsed.errores.length) {
+                    mostrarAlertaBazilio(parsed.errores[0]);
+                }
+
+                const fuentePdf = LocalDB.obtenerFuentePdf(obra);
+                await visorPdf.cargarDocumento(fuentePdf, parsed.eventos);
+                refrescarIndicadoresPdf();
+
+                roll.cargarEventos(parsed.eventos, parsed.totalBeats, obra.tempos || null);
+                roll.bucleBeatA = typeof obra.bucleA === "number" ? obra.bucleA : null;
+                roll.bucleBeatB = typeof obra.bucleB === "number" ? obra.bucleB : null;
+                roll.bucleActivo = roll.bucleBeatA !== null && roll.bucleBeatB !== null;
+                refrescarUI_Bucle();
+                actualizarBarraMulticanal(obra);
+                renderizarMenuPartituras();
+            }
+
+            const barraVerificacionMulticanal = document.getElementById("barraVerificacionMulticanal");
+            const resumenCanalesActivos = document.getElementById("resumenCanalesActivos");
+            const badgeMidiFormato = document.getElementById("badgeMidiFormato");
+            const enlaceDescargarLy = document.getElementById("enlaceDescargarLy");
+            const enlaceDescargarMid = document.getElementById("enlaceDescargarMid");
+
+            function actualizarBarraMulticanal(obra) {
+                if (!barraVerificacionMulticanal) return;
+                const canales = Array.isArray(obra && obra.canalesResumen) ? obra.canalesResumen : [];
+                if (!obra || !obra.multicanal || !canales.length) {
+                    barraVerificacionMulticanal.classList.add("hidden");
+                    return;
+                }
+                resumenCanalesActivos.innerHTML = canales.map((c) => {
+                    const colorBadge = c.clave === "fa"
+                        ? "bg-blue-500/15 text-blue-400"
+                        : "bg-emerald-500/15 text-emerald-400";
+                    return `<span class="px-2 py-0.5 rounded ${colorBadge} font-bold">C${c.canal}: ${c.clave} · ${c.instrumento_nombre} (${c.instrumento}) · ${c.notas} notas</span>`;
+                }).join("");
+                const mi = obra.midiInfo || { formato: 1, pistas: 1 + canales.length };
+                badgeMidiFormato.textContent = `MIDI Formato ${mi.formato} · ${mi.pistas} pistas`;
+                if (obra.lyUrl) {
+                    enlaceDescargarLy.href = obra.lyUrl;
+                    enlaceDescargarLy.classList.remove("hidden");
+                } else {
+                    enlaceDescargarLy.classList.add("hidden");
+                }
+                if (obra.midUrl) {
+                    enlaceDescargarMid.href = obra.midUrl;
+                    enlaceDescargarMid.classList.remove("hidden");
+                } else {
+                    enlaceDescargarMid.classList.add("hidden");
+                }
+                barraVerificacionMulticanal.classList.remove("hidden");
+            }
+
+            function renderizarMenuPartituras() {
+                const filtradas = catalogoObras.filter(
+                    (o) => filtroTag === "TODAS" || o.etiqueta === filtroTag
+                );
+                contadorObras.textContent = `${filtradas.length} PDF`;
+
+                if (!filtradas.length) {
+                    listaPartiturasMenu.innerHTML = `<div class="text-xs text-mut italic p-4 text-center">No hay partituras en esta categoría.</div>`;
+                    return;
+                }
+
+                listaPartiturasMenu.innerHTML = filtradas.map((obra) => {
+                    const activa = obraActual && obraActual.id === obra.id;
+                    const tieneCursor = Array.isArray(obra.eventos) && obra.eventos.some((e) => e && e.pdf_rect);
+                    return `
+                        <div data-obra-id="${obra.id}"
+                            class="ctrl-partitura ${activa ? "seleccionada" : "subpanel-surface"} rounded-xl p-3 cursor-pointer flex flex-col gap-2">
+                            <div class="flex items-start justify-between gap-2">
+                                <div class="flex items-center gap-2 min-w-0">
+                                    <i class="fa-solid fa-file-pdf ${activa ? "text-sky-500" : "text-rose-500"} text-base shrink-0"></i>
+                                    <span class="font-bold text-sm truncate">${obra.titulo}</span>
+                                </div>
+                                <div class="flex items-center gap-1 shrink-0">
+                                    ${tieneCursor ? '<span class="text-[10px] font-mono px-1.5 py-0.5 rounded bg-sky-500/15 text-sky-400" title="Seguimiento nota por nota activo">Sync</span>' : ""}
+                                    ${obra.pdfDataUrl ? '<span class="text-[10px] font-mono px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-500" title="Guardada en BazilioPianoDB_v22">Local</span>' : ""}
+                                </div>
+                            </div>
+                            <div class="flex items-center justify-between gap-2 text-[11px]">
+                                <span class="font-mono text-mut">${obra.tempo || 120} BPM</span>
+                                <select data-tag-obra="${obra.id}" class="input-surface rounded-lg px-2 py-0.5 text-[11px] font-semibold cursor-pointer">
+                                    <option value="" ${!obra.etiqueta ? "selected" : ""}>Sin etiqueta</option>
+                                    <option value="Favorita" ${obra.etiqueta === "Favorita" ? "selected" : ""}>★ Favorita</option>
+                                    <option value="En práctica" ${obra.etiqueta === "En práctica" ? "selected" : ""}>En práctica</option>
+                                    <option value="Dominada" ${obra.etiqueta === "Dominada" ? "selected" : ""}>✓ Dominada</option>
+                                </select>
+                            </div>
+                        </div>
+                    `;
+                }).join("");
+
+                listaPartiturasMenu.querySelectorAll("[data-obra-id]").forEach((card) => {
+                    card.addEventListener("click", (ev) => {
+                        if (ev.target.tagName === "SELECT") return;
+                        const o = catalogoObras.find((x) => x.id === card.dataset.obraId);
+                        if (o) seleccionarPartitura(o);
+                    });
                 });
 
-                const data = await response.json();
-
-                if (data.exito) {
-                    mensajeEstado.textContent = "";
-                    audioPlayer.src = data.mp3 + "?t=" + new Date().getTime();
-                    linkPdf.href = data.pdf;
-                    linkMidi.href = data.midi;
-                    reproductorContainer.classList.remove('hidden');
-                } else {
-                    mensajeEstado.textContent = data.error;
-                    mensajeEstado.className = "text-xs text-rose-400 italic text-center h-6 font-mono";
-                }
-            } catch (err) {
-                mensajeEstado.textContent = "Error de conexión con el servidor.";
-                mensajeEstado.className = "text-xs text-rose-400 italic text-center h-6 font-mono";
+                listaPartiturasMenu.querySelectorAll("select[data-tag-obra]").forEach((sel) => {
+                    sel.addEventListener("change", async (ev) => {
+                        ev.stopPropagation();
+                        const o = catalogoObras.find((x) => x.id === sel.dataset.tagObra);
+                        if (o) {
+                            o.etiqueta = sel.value;
+                            await LocalDB.guardarObra(o);
+                            renderizarMenuPartituras();
+                        }
+                    });
+                });
             }
-        });
+
+            document.querySelectorAll("#filtrosEtiqueta button").forEach((btn) => {
+                btn.addEventListener("click", () => {
+                    filtroTag = btn.dataset.tag;
+                    document.querySelectorAll("#filtrosEtiqueta button").forEach((b) => {
+                        b.className = `ctrl-partitura px-2.5 py-1 rounded-lg text-[11px] cursor-pointer ${b === btn ? "seleccionada font-bold" : "subpanel-surface font-semibold"}`;
+                    });
+                    renderizarMenuPartituras();
+                });
+            });
+
+            /* ---------- Importar Partitura PDF Local con Extracción pdf_rect ---------- */
+            inputImportarPdf.addEventListener("change", async () => {
+                const file = inputImportarPdf.files[0];
+                if (!file) return;
+                ocultarAlertaBazilio();
+                try {
+                    const pdfDataUrl = await blobABase64(file);
+                    const fd = new FormData();
+                    fd.append("archivo", file);
+                    const resp = await fetch("/api/leer-pdf", { method: "POST", body: fd });
+                    const data = await resp.json();
+
+                    if (!data.exito) {
+                        mostrarAlertaBazilio(data.error || "No se pudo interpretar el PDF importado.");
+                        return;
+                    }
+
+                    const nueva = await LocalDB.guardarObra({
+                        id: "pdf_" + Date.now(),
+                        titulo: file.name.replace(/\.pdf$/i, ""),
+                        pdfUrlServidor: data.pdf_url,
+                        pdfDataUrl,
+                        notasTexto: data.notas_texto,
+                        eventos: data.eventos || [],
+                        tempo: data.tempo || 120,
+                        instrumento: data.instrumento || "piano",
+                        etiqueta: "En práctica",
+                    });
+
+                    catalogoObras.unshift(nueva);
+                    await seleccionarPartitura(nueva);
+                } catch {
+                    mostrarAlertaBazilio("Error al importar el archivo PDF.");
+                } finally {
+                    inputImportarPdf.value = "";
+                }
+            });
+
+            /* ---------- Crear Nueva Partitura (Notas Directas o Multicanal Actividad 2) ---------- */
+            const inputTallerNotasFa = document.getElementById("inputTallerNotasFa");
+            const btnAbrirMulticanalA2 = document.getElementById("btnAbrirMulticanalA2");
+            const tabModoNotas = document.getElementById("tabModoNotas");
+            const tabModoMulticanal = document.getElementById("tabModoMulticanal");
+            const panelModoNotas = document.getElementById("panelModoNotas");
+            const panelModoMulticanal = document.getElementById("panelModoMulticanal");
+            const botonesEjemplosA2 = document.getElementById("botonesEjemplosA2");
+            const textareaMulticanalBzl = document.getElementById("textareaMulticanalBzl");
+            const tituloModalTaller = document.getElementById("tituloModalTaller");
+            const txtBtnCompilarModal = document.getElementById("txtBtnCompilarModal");
+
+            let modoTallerActual = "notas";
+            let ejemplosA2Cache = [];
+
+            function cambiarModoTaller(modo) {
+                modoTallerActual = modo === "multicanal" ? "multicanal" : "notas";
+                const esMulti = modoTallerActual === "multicanal";
+                panelModoNotas.classList.toggle("hidden", esMulti);
+                panelModoMulticanal.classList.toggle("hidden", !esMulti);
+                tabModoNotas.className = `ctrl-partitura ${esMulti ? "subpanel-surface" : "seleccionada"} px-3.5 py-1.5 rounded-xl text-xs font-bold cursor-pointer flex items-center gap-1.5`;
+                tabModoMulticanal.className = `ctrl-partitura ${esMulti ? "seleccionada" : "subpanel-surface"} px-3.5 py-1.5 rounded-xl text-xs font-bold cursor-pointer flex items-center gap-1.5`;
+                tituloModalTaller.textContent = esMulti
+                    ? "Compilador Multicanal · Actividad 2 (canal, clave, silencio)"
+                    : "Crear Nueva Partitura por Notas";
+                txtBtnCompilarModal.textContent = esMulti
+                    ? "Compilar Multicanal (PDF + MIDI 1)"
+                    : "Crear Partitura PDF";
+                alertaModalBazilio.classList.add("hidden");
+            }
+
+            async function cargarEjemplosActividad2() {
+                if (!ejemplosA2Cache.length) {
+                    try {
+                        const r = await fetch("/api/ejemplos-actividad2").then((x) => x.json());
+                        ejemplosA2Cache = r.ejemplos || [];
+                    } catch {
+                        ejemplosA2Cache = [];
+                    }
+                }
+                if (!botonesEjemplosA2) return;
+                botonesEjemplosA2.innerHTML = ejemplosA2Cache.map((ej, idx) => `
+                    <button type="button" data-ej-a2="${idx}"
+                        class="ctrl-partitura subpanel-surface rounded-xl p-2.5 text-left cursor-pointer flex flex-col gap-0.5">
+                        <span class="font-bold text-xs flex items-center gap-1.5">
+                            <i class="fa-solid fa-play text-emerald-500 text-[10px]"></i>
+                            ${ej.titulo}
+                        </span>
+                        <span class="text-[10px] text-mut">${ej.descripcion}</span>
+                    </button>
+                `).join("");
+
+                botonesEjemplosA2.querySelectorAll("[data-ej-a2]").forEach((btn) => {
+                    btn.addEventListener("click", () => {
+                        const ej = ejemplosA2Cache[Number(btn.dataset.ejA2)];
+                        if (!ej) return;
+                        inputTituloNueva.value = ej.titulo;
+                        textareaMulticanalBzl.value = ej.codigo;
+                        alertaModalBazilio.classList.add("hidden");
+                    });
+                });
+
+                if (ejemplosA2Cache.length && !textareaMulticanalBzl.value.trim()) {
+                    inputTituloNueva.value = ejemplosA2Cache[0].titulo;
+                    textareaMulticanalBzl.value = ejemplosA2Cache[0].codigo;
+                }
+            }
+
+            function abrirTaller(modoInicial = "notas") {
+                alertaModalBazilio.classList.add("hidden");
+                textareaTallerBzl.value = "(E4 A4 C5) B4 (D4 G#4 B4) A4 C5 B5 A4 G#4";
+                if (inputTallerNotasFa) inputTallerNotasFa.value = "(A1 A2) E2 (G#1 G#2) E2 (A1 A2) E2 (E1 E2) B1";
+                cambiarModoTaller(modoInicial);
+                modalTaller.classList.remove("hidden");
+                if (modoInicial === "multicanal") {
+                    cargarEjemplosActividad2().then(() => {
+                        if (ejemplosA2Cache.length) {
+                            inputTituloNueva.value = ejemplosA2Cache[0].titulo;
+                            textareaMulticanalBzl.value = ejemplosA2Cache[0].codigo;
+                        }
+                        textareaMulticanalBzl.focus();
+                    });
+                } else {
+                    inputTituloNueva.value = "Mi Melodía";
+                    textareaTallerBzl.focus();
+                }
+            }
+            function cerrarTaller() {
+                modalTaller.classList.add("hidden");
+            }
+            btnAbrirTaller.addEventListener("click", () => abrirTaller("notas"));
+            if (btnAbrirMulticanalA2) {
+                btnAbrirMulticanalA2.addEventListener("click", () => abrirTaller("multicanal"));
+            }
+            tabModoNotas.addEventListener("click", () => cambiarModoTaller("notas"));
+            tabModoMulticanal.addEventListener("click", () => {
+                cambiarModoTaller("multicanal");
+                cargarEjemplosActividad2();
+            });
+            btnCerrarTaller.addEventListener("click", cerrarTaller);
+            btnCancelarTaller.addEventListener("click", cerrarTaller);
+
+            document.querySelectorAll("#barraNotasRapidasModal button[data-ins-nota]").forEach((btn) => {
+                btn.addEventListener("click", () => {
+                    const notaTxt = btn.dataset.insNota;
+                    const subToks = notaTxt.replace(/[()\[\],]/g, " ").trim().split(/\s+/).filter(Boolean);
+                    const midis = subToks.map((t) => Motor.valorNota(t)).filter((r) => r.valid).map((r) => r.midi);
+                    if (midis.length > 1 && Motor.audio.tocarAcorde) {
+                        Motor.audio.tocarAcorde(midis, 0.55, roll.instrumento, 0.95);
+                    } else if (midis.length === 1) {
+                        Motor.audio.tocarMidi(midis[0], 0.5, roll.instrumento, 0.95);
+                    }
+                    textareaTallerBzl.value = `${textareaTallerBzl.value.trim()} ${notaTxt}`.trim();
+                    textareaTallerBzl.focus();
+                });
+            });
+
+            btnCompilarGuardarPdf.addEventListener("click", async () => {
+                const esMulti = modoTallerActual === "multicanal";
+                const titulo = inputTituloNueva.value.trim() || (esMulti ? "Obra Multicanal" : "Mi Melodía");
+                let payload;
+
+                if (esMulti) {
+                    const codigoBzl = textareaMulticanalBzl.value.trim();
+                    if (!codigoBzl) return;
+                    const idLimpio = "a2_" + Date.now();
+                    payload = {
+                        codigo: codigoBzl,
+                        titulo,
+                        nombre: `${idLimpio}.bzl`,
+                        _idObra: idLimpio,
+                    };
+                } else {
+                    const notasSolRaw = textareaTallerBzl.value.trim();
+                    const notasFaRaw = inputTallerNotasFa ? inputTallerNotasFa.value.trim() : "";
+                    if (!notasSolRaw) return;
+                    const notasParaCompilar = (notasFaRaw && !notasSolRaw.includes("==") && !notasSolRaw.includes("|:"))
+                        ? `${notasSolRaw} == ${notasFaRaw}`
+                        : notasSolRaw;
+                    const idLimpio = "obra_" + Date.now();
+                    payload = {
+                        notas: notasParaCompilar,
+                        titulo,
+                        nombre: `${idLimpio}.bzl`,
+                        instrumento: selectInstrumento.value,
+                        tempo: roll.tempo,
+                        _idObra: idLimpio,
+                    };
+                }
+
+                alertaModalBazilio.classList.add("hidden");
+                btnCompilarGuardarPdf.disabled = true;
+
+                try {
+                    const idLimpio = payload._idObra;
+                    delete payload._idObra;
+                    const resp = await fetch("/api/compilar-generar", {
+                        method: "POST",
+                        headers: { "Content-Type": "application/json" },
+                        body: JSON.stringify(payload),
+                    });
+                    const data = await resp.json();
+                    if (!data.exito) {
+                        alertaModalBazilio.textContent = data.error;
+                        alertaModalBazilio.classList.remove("hidden");
+                        mostrarAlertaBazilio(data.error);
+                        return;
+                    }
+
+                    const pdfDataUrl = await LocalDB.cachearPdfDesdeUrl(data.pdf);
+                    const notasSol = (data.notas || []).map((n) => n.nombre).join(" ");
+                    const notasFa = (data.notas_secundarias || []).map((n) => n.nombre).join(" ");
+                    const notasCombinadas = notasFa ? `${notasSol} == ${notasFa}` : notasSol;
+
+                    const nuevaObra = await LocalDB.guardarObra({
+                        id: idLimpio,
+                        titulo,
+                        pdfUrlServidor: data.pdf,
+                        pdfDataUrl,
+                        codigoBzl: data.codigo_procesado || payload.codigo || payload.notas || "",
+                        notasTexto: notasCombinadas,
+                        eventos: data.eventos || [],
+                        tempo: data.tempo || 120,
+                        instrumento: data.instrumento_nombre || "piano",
+                        multicanal: Boolean(data.multicanal),
+                        canalesResumen: data.canales_resumen || [],
+                        midiInfo: data.midi_info || null,
+                        lyUrl: data.ly || null,
+                        midUrl: data.mid || data.midi || null,
+                        etiqueta: "En práctica",
+                    });
+
+                    catalogoObras.unshift(nuevaObra);
+                    cerrarTaller();
+                    await seleccionarPartitura(nuevaObra);
+                } catch {
+                    alertaModalBazilio.textContent = "Error al comunicarse con el compilador Bazilio.";
+                    alertaModalBazilio.classList.remove("hidden");
+                } finally {
+                    btnCompilarGuardarPdf.disabled = false;
+                }
+            });
+
+            /* ---------- Respaldo y Restauración Local ---------- */
+            btnRespaldoRapido.addEventListener("click", () => LocalDB.exportarRespaldoPortatil());
+            btnExportarDB.addEventListener("click", () => LocalDB.exportarRespaldoPortatil());
+            inputRestaurarDB.addEventListener("change", async () => {
+                const f = inputRestaurarDB.files[0];
+                if (!f) return;
+                try {
+                    await LocalDB.restaurarRespaldoPortatil(f);
+                    actualizarBotonTema();
+                    await inicializarBiblioteca();
+                } catch (err) {
+                    mostrarAlertaBazilio(err.message || "Error al restaurar el respaldo local.");
+                } finally {
+                    inputRestaurarDB.value = "";
+                }
+            });
+
+            /* ---------- Inicialización: BazilioPianoDB_v22 + Catálogo PDF ---------- */
+            async function inicializarBiblioteca() {
+                const guardadas = await LocalDB.listarObras();
+                const mapa = new Map(guardadas.map((o) => [o.id, o]));
+
+                // Migración única para conservar únicamente Beethoven Virus en la biblioteca previa
+                try {
+                    if (localStorage.getItem("bz_solo_virus_catalogo_v1") !== "1") {
+                        for (const [idGuardado, obraGuardada] of Array.from(mapa.entries())) {
+                            if (obraGuardada.archivoServidor !== "Beethoven_Virus__Piano_1792872176284.pdf") {
+                                mapa.delete(idGuardado);
+                                await LocalDB.eliminarObra(idGuardado);
+                            }
+                        }
+                        localStorage.setItem("bz_solo_virus_catalogo_v1", "1");
+                    }
+                } catch {}
+
+                try {
+                    const r = await fetch("/api/pdfs-disponibles").then((x) => x.json());
+                    const idsServidorVigentes = new Set();
+                    for (const item of r.pdfs || []) {
+                        const id = "srv_" + item.archivo.replace(/\W+/g, "_");
+                        idsServidorVigentes.add(id);
+                        if (!mapa.has(id)) {
+                            mapa.set(id, {
+                                id,
+                                titulo: item.titulo,
+                                archivoServidor: item.archivo,
+                                pdfUrlServidor: item.url,
+                                pdfDataUrl: null,
+                                notasTexto: "",
+                                eventos: [],
+                                tempo: 160,
+                                instrumento: "piano",
+                                etiqueta: "",
+                            });
+                        } else {
+                            mapa.get(id).archivoServidor = item.archivo;
+                            mapa.get(id).pdfUrlServidor = item.url;
+                        }
+                    }
+                    // Eliminar cualquier partitura predeterminada del servidor que ya no esté en el catálogo
+                    for (const idExistente of Array.from(mapa.keys())) {
+                        if (idExistente.startsWith("srv_") && !idsServidorVigentes.has(idExistente)) {
+                            mapa.delete(idExistente);
+                            await LocalDB.eliminarObra(idExistente);
+                        }
+                    }
+                } catch {}
+
+                catalogoObras = Array.from(mapa.values());
+                renderizarMenuPartituras();
+
+                const ultimaId = Preferencias.getUltimaPartituraId();
+                const inicial = catalogoObras.find((o) => o.id === ultimaId) || catalogoObras[0];
+                if (inicial) {
+                    await seleccionarPartitura(inicial);
+                }
+            }
+
+            /* ---------- Actividad 3: Estudio Web Bazilio (/api/ejemplos y /api/ejecutar) ---------- */
+            const btnVistaPdf = document.getElementById("btnVistaPdf");
+            const btnVistaEditorAct3 = document.getElementById("btnVistaEditorAct3");
+            const seccionEditorAct3 = document.getElementById("seccionEditorAct3");
+            const selectEjemploAct3 = document.getElementById("selectEjemploAct3");
+            const btnCargarErrorAct3 = document.getElementById("btnCargarErrorAct3");
+            const editorCodigoAct3 = document.getElementById("editorCodigoAct3");
+            const entradaStdinAct3 = document.getElementById("entradaStdinAct3");
+            const btnEjecutarAct3 = document.getElementById("btnEjecutarAct3");
+            const btnReproducirAct3 = document.getElementById("btnReproducirAct3");
+            const btnDetenerAct3 = document.getElementById("btnDetenerAct3");
+            const btnDescargarMidAct3 = document.getElementById("btnDescargarMidAct3");
+            const btnDescargarLyAct3 = document.getElementById("btnDescargarLyAct3");
+            const cajaErrorAct3 = document.getElementById("cajaErrorAct3");
+            const badgeEstadoApiAct3 = document.getElementById("badgeEstadoApiAct3");
+            const resumenNotasAct3 = document.getElementById("resumenNotasAct3");
+            const salidaConsolaAct3 = document.getElementById("salidaConsolaAct3");
+            const previewLyAct3 = document.getElementById("previewLyAct3");
+
+            let ejemplosAct3Lista = [];
+            let ultimoResultadoAct3 = null;
+
+            function cambiarVistaSuperior(vista) {
+                const esEditor = vista === "editor";
+                seccionPdfSuperior.classList.toggle("hidden", esEditor);
+                seccionEditorAct3.classList.toggle("hidden", !esEditor);
+                seccionEditorAct3.classList.toggle("flex", esEditor);
+                btnVistaPdf.classList.toggle("seleccionada", !esEditor);
+                btnVistaEditorAct3.classList.toggle("seleccionada", esEditor);
+                setTimeout(() => roll.redimensionar(), 40);
+            }
+
+            async function cargarEjemplosAct3() {
+                try {
+                    const lista = await fetch("/api/ejemplos").then((r) => r.json());
+                    ejemplosAct3Lista = Array.isArray(lista) ? lista : [];
+                    selectEjemploAct3.innerHTML = ejemplosAct3Lista
+                        .map((ej, i) => `<option value="${i}">${ej.nombre}.bzl</option>`)
+                        .join("");
+                    if (ejemplosAct3Lista.length && !editorCodigoAct3.value.trim()) {
+                        const idxDos = ejemplosAct3Lista.findIndex((e) => e.nombre === "dos_manos");
+                        const idx = idxDos >= 0 ? idxDos : 0;
+                        selectEjemploAct3.value = String(idx);
+                        editorCodigoAct3.value = ejemplosAct3Lista[idx].codigo;
+                    }
+                } catch {
+                    ejemplosAct3Lista = [];
+                }
+            }
+
+            function descargarArchivoBlob(contenido, tipoMime, nombreArchivo) {
+                const blob = new Blob([contenido], { type: tipoMime });
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement("a");
+                a.href = url;
+                a.download = nombreArchivo;
+                document.body.appendChild(a);
+                a.click();
+                a.remove();
+                setTimeout(() => URL.revokeObjectURL(url), 1500);
+            }
+
+            async function ejecutarProgramaAct3() {
+                const codigo = editorCodigoAct3.value;
+                const entrada = entradaStdinAct3.value || "";
+                cajaErrorAct3.classList.add("hidden");
+                badgeEstadoApiAct3.textContent = "Ejecutando...";
+                badgeEstadoApiAct3.className = "text-[10px] font-mono px-2 py-0.5 rounded bg-amber-500/15 text-amber-400";
+
+                try {
+                    const resp = await fetch("/api/ejecutar", {
+                        method: "POST",
+                        headers: { "Content-Type": "application/json" },
+                        body: JSON.stringify({ codigo, entrada }),
+                    });
+                    const data = await resp.json();
+                    ultimoResultadoAct3 = data;
+
+                    if (!data.ok) {
+                        cajaErrorAct3.innerHTML = `<i class="fa-solid fa-triangle-exclamation text-rose-500 mr-1.5"></i><b>Error en el programa Bazilio:</b> ${data.error || "Error desconocido."}`;
+                        cajaErrorAct3.classList.remove("hidden");
+                        badgeEstadoApiAct3.textContent = `HTTP ${resp.status} · ok: false`;
+                        badgeEstadoApiAct3.className = "text-[10px] font-mono px-2 py-0.5 rounded bg-rose-500/15 text-rose-400 font-bold";
+                        resumenNotasAct3.innerHTML = '<span class="text-rose-400">Ejecución detenida por error en el código fuente.</span>';
+                        salidaConsolaAct3.textContent = (data.salida && data.salida.length) ? data.salida.join("\n") : "— Sin salida de texto —";
+                        previewLyAct3.textContent = "— No se generó partitura debido al error —";
+                        btnDescargarMidAct3.disabled = true;
+                        btnDescargarLyAct3.disabled = true;
+                        roll.cargarEventos([], 4, []);
+                        return;
+                    }
+
+                    badgeEstadoApiAct3.textContent = `HTTP ${resp.status} · ok: true`;
+                    badgeEstadoApiAct3.className = "text-[10px] font-mono px-2 py-0.5 rounded bg-emerald-500/15 text-emerald-400 font-bold";
+                    salidaConsolaAct3.textContent = (data.salida && data.salida.length) ? data.salida.join("\n") : "— Sin salida de texto (<w>) —";
+                    previewLyAct3.textContent = data.lilypond || "— Sin notas musicales —";
+                    btnDescargarMidAct3.disabled = !data.midi_b64;
+                    btnDescargarLyAct3.disabled = !data.lilypond;
+
+                    const canales = Array.isArray(data.canales) ? data.canales : [];
+                    const totalNotas = canales.reduce((acc, c) => acc + (c.eventos ? c.eventos.length : 0), 0);
+                    const badges = canales.map((c) => {
+                        const cls = c.clave === "fa" || c.canal >= 2
+                            ? "bg-blue-500/15 text-blue-400"
+                            : "bg-emerald-500/15 text-emerald-400";
+                        return `<span class="px-2 py-0.5 rounded ${cls} font-bold">Canal ${c.canal} (${c.clave}): ${c.eventos.length} notas · inst ${c.instrumento}</span>`;
+                    });
+                    badges.push(`<span class="px-2 py-0.5 rounded bg-amber-500/15 text-amber-400 font-bold">${totalNotas} notas · ${data.tempo} BPM · 88 teclas</span>`);
+                    resumenNotasAct3.innerHTML = badges.join("");
+
+                    // Convertir canales de /api/ejecutar al formato del Piano Roll de 88 teclas
+                    const eventosRoll = [];
+                    const durSeg = 60 / Math.max(20, Math.min(300, data.tempo || 120));
+                    for (const c of canales) {
+                        const esFa = c.clave === "fa" || c.canal % 2 === 0;
+                        const voz = esFa ? "fa" : "sol";
+                        const mano = esFa ? "izquierda" : "derecha";
+                        for (const ev of (c.eventos || [])) {
+                            eventosRoll.push({
+                                compas: Math.floor(ev.inicio / 4) + 1,
+                                inicio: ev.inicio * durSeg,
+                                duracion: ev.dur * durSeg,
+                                beat_inicio: ev.inicio,
+                                duracion_beats: Math.max(0.25, ev.dur * 0.92),
+                                mano,
+                                clave: voz,
+                                voz,
+                                canal_num: c.canal,
+                                instrumento: c.instrumento,
+                                midi: ev.midi,
+                                nota: ev.nombre || "",
+                            });
+                        }
+                    }
+
+                    aplicarTempo(data.tempo || 120);
+                    const parsedAct3 = Motor.extraerEventosMusicales("", eventosRoll);
+                    roll.cargarEventos(parsedAct3.eventos, parsedAct3.totalBeats, [{ compas: 1, bpm: data.tempo || 120 }]);
+                    // Posicionar en beat 0 para mostrar inmediatamente las notas dibujadas en el Piano Roll
+                    roll.beatActual = 0;
+                    roll.dibujar();
+                    tituloObraActiva.textContent = `Editor Web · ${selectEjemploAct3.options[selectEjemploAct3.selectedIndex]?.text || "Programa Bazilio"}`;
+                    subtituloEstadoPdf.textContent = `${totalNotas} notas en ${canales.length} canal(es) · 88 teclas`;
+                } catch (err) {
+                    cajaErrorAct3.textContent = `Error de red al consultar /api/ejecutar: ${err.message || err}`;
+                    cajaErrorAct3.classList.remove("hidden");
+                }
+            }
+
+            btnVistaPdf.addEventListener("click", () => cambiarVistaSuperior("pdf"));
+            btnVistaEditorAct3.addEventListener("click", async () => {
+                cambiarVistaSuperior("editor");
+                await cargarEjemplosAct3();
+            });
+            selectEjemploAct3.addEventListener("change", () => {
+                const ej = ejemplosAct3Lista[Number(selectEjemploAct3.value)];
+                if (ej) {
+                    editorCodigoAct3.value = ej.codigo;
+                    cajaErrorAct3.classList.add("hidden");
+                }
+            });
+            btnCargarErrorAct3.addEventListener("click", () => {
+                editorCodigoAct3.value = [
+                    "### Programa con error para comprobar validación en pantalla ###",
+                    "Main |:",
+                    "    canal 1",
+                    "    (:) E#4",
+                    ":|",
+                ].join("\n");
+                ejecutarProgramaAct3();
+            });
+            btnEjecutarAct3.addEventListener("click", ejecutarProgramaAct3);
+            btnReproducirAct3.addEventListener("click", () => roll.reproducir());
+            btnDetenerAct3.addEventListener("click", () => roll.reiniciar());
+            btnDescargarMidAct3.addEventListener("click", () => {
+                if (!ultimoResultadoAct3 || !ultimoResultadoAct3.midi_b64) return;
+                const binStr = atob(ultimoResultadoAct3.midi_b64);
+                const bytes = new Uint8Array(binStr.length);
+                for (let i = 0; i < binStr.length; i++) bytes[i] = binStr.charCodeAt(i);
+                const base = (selectEjemploAct3.options[selectEjemploAct3.selectedIndex]?.text || "bazilio.bzl").replace(/\.bzl$/i, "");
+                descargarArchivoBlob(bytes, "audio/midi", `${base}.mid`);
+            });
+            btnDescargarLyAct3.addEventListener("click", () => {
+                if (!ultimoResultadoAct3 || !ultimoResultadoAct3.lilypond) return;
+                const base = (selectEjemploAct3.options[selectEjemploAct3.selectedIndex]?.text || "bazilio.bzl").replace(/\.bzl$/i, "");
+                descargarArchivoBlob(ultimoResultadoAct3.lilypond, "text/plain;charset=utf-8", `${base}.ly`);
+            });
+
+            (async () => {
+                const params = new URLSearchParams(window.location.search);
+                if (params.get("vista") === "editor") {
+                    cambiarVistaSuperior("editor");
+                    await cargarEjemplosAct3();
+                    const ejParam = params.get("ejemplo");
+                    if (ejParam === "error") {
+                        btnCargarErrorAct3.click();
+                    } else if (ejParam) {
+                        const idx = ejemplosAct3Lista.findIndex((e) => e.nombre === ejParam);
+                        if (idx >= 0) {
+                            selectEjemploAct3.value = String(idx);
+                            editorCodigoAct3.value = ejemplosAct3Lista[idx].codigo;
+                        }
+                        await ejecutarProgramaAct3();
+                    } else {
+                        await ejecutarProgramaAct3();
+                    }
+                    // Poblar el menú lateral sin sobreescribir el Piano Roll del editor
+                    try {
+                        const r = await fetch("/api/pdfs-disponibles").then((x) => x.json());
+                        catalogoObras = (r.pdfs || []).map((item) => ({
+                            id: "srv_" + item.archivo.replace(/\W+/g, "_"),
+                            titulo: item.titulo,
+                            archivoServidor: item.archivo,
+                            pdfUrlServidor: item.url,
+                            tempo: 160,
+                            etiqueta: "",
+                        }));
+                        renderizarMenuPartituras();
+                    } catch {}
+                } else {
+                    await inicializarBiblioteca();
+                    await cargarEjemplosAct3();
+                }
+            })();
+        })();
     </script>
 </body>
 </html>

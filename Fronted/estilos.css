@@ -1,0 +1,300 @@
+/* ==========================================================================
+   Plataforma Web Interactiva de Piano (Versión 2.2 Integral Offline)
+   Sistema Dual (Modo Claro Diurno / Modo Oscuro Nocturno) +
+   Contraste Nativo de Controles + Seguimiento PDF Doble Capa +
+   Interactividad Semántica por Color (Agrandado 1.05x–1.07x + Sombreado)
+   ========================================================================== */
+
+:root,
+:root[data-theme="light"],
+[data-theme="light"] {
+    color-scheme: light;
+
+    /* Variables dedicadas para Selector de Instrumentos (Apartado 1.3 v2.2) */
+    --select-bg: #ffffff;
+    --select-text: #0f172a;
+    --select-border: #cbd5e1;
+    --select-option-hover: #f59e0b;
+    --select-option-hover-text: #ffffff;
+
+    /* Modo Claro (Lectura Diurna): Marfil cálido y gris suave tipo papel impreso */
+    --bg-app: #f7f4ec;
+    --bg-panel: #fdfbf7;
+    --bg-subpanel: #f1ede2;
+    --bg-input: #ffffff;
+    --border-color: #d6cfc0;
+    --border-strong: #b8af9c;
+    --text-primary: #18181b;
+    --text-secondary: #52525b;
+    --text-muted: #71717a;
+
+    /* Visor PDF tipo atril */
+    --pdf-frame-bg: #e5e7eb;
+    --pdf-shadow: 0 10px 30px rgba(15, 23, 42, 0.14);
+    --pdf-filter: none;
+
+    /* Piano Roll Claro */
+    --roll-bg: #ebeef3;
+    --roll-lane-alt: #e2e6ed;
+    --roll-lane-line: #d4dae3;
+    --roll-beat-line: #cbd5e1;
+    --roll-bar-line: #94a3b8;
+    --roll-text: #334155;
+
+    /* Teclado 88 Teclas Claro: Marfil brillante y ébano mate */
+    --key-white-top: #fffffd;
+    --key-white-bot: #f2efe6;
+    --key-white-border: #b5afa1;
+    --key-black-top: #2b2f36;
+    --key-black-bot: #181a1f;
+    --key-black-border: #090a0d;
+}
+
+:root[data-theme="dark"],
+[data-theme="dark"] {
+    color-scheme: dark;
+
+    /* Variables dedicadas para Selector de Instrumentos (Apartado 1.3 v2.2) */
+    --select-bg: #1e293b;
+    --select-text: #f8fafc;
+    --select-border: #475569;
+    --select-option-hover: #f59e0b;
+    --select-option-hover-text: #0f172a;
+
+    /* Modo Oscuro (Estudio Nocturno): Carbón profundo y pizarra oscuro */
+    --bg-app: #0b0f17;
+    --bg-panel: #121824;
+    --bg-subpanel: #1a2232;
+    --bg-input: #090d14;
+    --border-color: #263147;
+    --border-strong: #384766;
+    --text-primary: #f1f5f9;
+    --text-secondary: #cbd5e1;
+    --text-muted: #8b9bb4;
+
+    /* Visor PDF carbón oscuro con brillo suave anti-fatiga */
+    --pdf-frame-bg: #141923;
+    --pdf-shadow: 0 0 28px rgba(148, 163, 184, 0.10);
+    --pdf-filter: brightness(0.93) contrast(0.98);
+
+    /* Piano Roll Oscuro: Negro azulado */
+    --roll-bg: #070b13;
+    --roll-lane-alt: #0b111d;
+    --roll-lane-line: #131c2e;
+    --roll-beat-line: #1a263d;
+    --roll-bar-line: #334669;
+    --roll-text: #94a3b8;
+
+    /* Teclado 88 Teclas Oscuro: Gris perla suave y negro profundo */
+    --key-white-top: #e5e9f0;
+    --key-white-bot: #cbd5e1;
+    --key-white-border: #64748b;
+    --key-black-top: #181e29;
+    --key-black-bot: #06080d;
+    --key-black-border: #020408;
+}
+
+* {
+    box-sizing: border-box;
+}
+
+html, body {
+    margin: 0;
+    padding: 0;
+    height: 100%;
+    background-color: var(--bg-app);
+    color: var(--text-primary);
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    font-size: 15px;
+    transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+.panel-surface {
+    background-color: var(--bg-panel);
+    border-color: var(--border-color);
+}
+
+.subpanel-surface {
+    background-color: var(--bg-subpanel);
+    border: 1px solid var(--border-color);
+}
+
+.input-surface {
+    background-color: var(--bg-input);
+    border: 1px solid var(--border-color);
+    color: var(--text-primary);
+}
+
+.text-sec { color: var(--text-secondary); }
+.text-mut { color: var(--text-muted); }
+
+/* ==========================================================================
+   Apartado 1.3: Paleta Sólida de Alto Contraste en #selectInstrumento
+   ========================================================================== */
+#selectInstrumento {
+    background-color: var(--select-bg);
+    color: var(--select-text);
+    border: 1px solid var(--select-border);
+    border-radius: 0.5rem;
+    padding: 0.22rem 0.45rem;
+    font-weight: 600;
+}
+
+#selectInstrumento,
+#selectInstrumento option,
+#selectInstrumento optgroup {
+    background-color: var(--select-bg);
+    color: var(--select-text);
+    border-color: var(--select-border);
+    font-weight: 600;
+}
+
+#selectInstrumento optgroup {
+    font-weight: 800;
+    letter-spacing: 0.02em;
+}
+
+#selectInstrumento option:checked,
+#selectInstrumento option:hover {
+    background-color: var(--select-option-hover);
+    color: var(--select-option-hover-text);
+}
+
+/* ==========================================================================
+   Interactividad Visual: Sombreado y Agrandado Semántico por Color
+   ========================================================================== */
+
+/* 1. Transporte y Reproducción -> Verde Esmeralda (1.07x + sombreado verde) */
+.ctrl-transporte {
+    transition: transform 0.18s cubic-bezier(0.34, 1.56, 0.64, 1),
+                box-shadow 0.18s ease,
+                border-color 0.18s ease,
+                background-color 0.18s ease;
+    border: 1px solid rgba(16, 185, 129, 0.35);
+}
+.ctrl-transporte:hover,
+.ctrl-transporte:focus-visible,
+.ctrl-transporte.activo {
+    transform: scale(1.07);
+    border-color: #10b981 !important;
+    box-shadow: 0 0 18px rgba(16, 185, 129, 0.45);
+}
+.ctrl-transporte.activo-solido {
+    background: linear-gradient(135deg, #10b981, #059669) !important;
+    color: #ffffff !important;
+    border-color: #34d399 !important;
+    box-shadow: 0 0 20px rgba(16, 185, 129, 0.52);
+}
+
+/* 2. Partituras y Visor PDF -> Azul Cobalto / Cian (1.05x + halo azul difuminado) */
+.ctrl-partitura {
+    transition: transform 0.18s cubic-bezier(0.34, 1.56, 0.64, 1),
+                box-shadow 0.18s ease,
+                border-color 0.18s ease,
+                background-color 0.18s ease;
+    border: 1px solid var(--border-color);
+}
+.ctrl-partitura:hover,
+.ctrl-partitura:focus-visible {
+    transform: scale(1.05);
+    border-color: #0ea5e9 !important;
+    box-shadow: 0 0 18px rgba(14, 165, 233, 0.42);
+}
+.ctrl-partitura.seleccionada {
+    border-color: #0284c7 !important;
+    background: rgba(14, 165, 233, 0.12) !important;
+    box-shadow: 0 0 18px rgba(2, 132, 199, 0.38);
+}
+
+/* 3. Audio, Tempo e Instrumento -> Ámbar / Naranja (1.05x + sombreado cálido) */
+.ctrl-audio {
+    transition: transform 0.18s cubic-bezier(0.34, 1.56, 0.64, 1),
+                box-shadow 0.18s ease,
+                border-color 0.18s ease;
+    border: 1px solid rgba(245, 158, 11, 0.35);
+}
+.ctrl-audio:hover,
+.ctrl-audio:focus-within,
+.ctrl-audio:focus-visible,
+.ctrl-audio.activo {
+    transform: scale(1.05);
+    border-color: #f59e0b !important;
+    box-shadow: 0 0 18px rgba(245, 158, 11, 0.42);
+}
+
+/* 4. Apariencia y Guardado Local -> Violeta (1.07x + resplandor púrpura) */
+.ctrl-sistema {
+    transition: transform 0.18s cubic-bezier(0.34, 1.56, 0.64, 1),
+                box-shadow 0.18s ease,
+                border-color 0.18s ease;
+    border: 1px solid rgba(139, 92, 246, 0.38);
+}
+.ctrl-sistema:hover,
+.ctrl-sistema:focus-visible {
+    transform: scale(1.07);
+    border-color: #8b5cf6 !important;
+    box-shadow: 0 0 18px rgba(139, 92, 246, 0.48);
+}
+
+/* 5. Validación y Alertas Bazilio -> Rojo Carmesí */
+.ctrl-alerta {
+    border: 1.5px solid #e11d48 !important;
+    background: rgba(225, 29, 72, 0.13) !important;
+    color: #fda4af;
+    box-shadow: 0 0 20px rgba(225, 29, 72, 0.45);
+    animation: pulsoAlerta 0.32s ease-out;
+}
+:root[data-theme="light"] .ctrl-alerta {
+    color: #9f1239;
+    background: rgba(225, 29, 72, 0.10) !important;
+}
+
+@keyframes pulsoAlerta {
+    0% { transform: scale(0.98); }
+    60% { transform: scale(1.02); }
+    100% { transform: scale(1); }
+}
+
+/* ==========================================================================
+   Apartado 2.1: Visor Local de Doble Capa Alineada (#pdfCanvasRender + #pdfCursorOverlay)
+   ========================================================================== */
+.pdf-stage {
+    background-color: var(--pdf-frame-bg);
+}
+
+#pdfPageStack {
+    position: relative;
+    display: inline-block;
+    box-shadow: var(--pdf-shadow);
+    border-radius: 0.5rem;
+    overflow: hidden;
+    background-color: #ffffff;
+}
+
+#pdfCanvasRender {
+    display: block;
+    filter: var(--pdf-filter);
+    transition: filter 0.2s ease;
+}
+
+#pdfCursorOverlay {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: auto;
+    cursor: pointer;
+}
+
+/* Barras de desplazamiento limpias */
+.thin-scroll::-webkit-scrollbar {
+    width: 9px;
+    height: 9px;
+}
+.thin-scroll::-webkit-scrollbar-track {
+    background: var(--bg-input);
+}
+.thin-scroll::-webkit-scrollbar-thumb {
+    background: var(--border-strong);
+    border-radius: 9999px;
+}
